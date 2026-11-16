@@ -55,6 +55,10 @@ export class EnquiryFormComponent extends SitePage {
   protected readonly copy = FAUNAPOOLEN_COPY;
 
   @Input({ transform: booleanAttribute }) compact = false;
+  /** Explicit opt-in; residential enquiry fields and behaviour remain the default. */
+  @Input() campaign?: { audience: string; path: string };
+  protected readonly club = signal('');
+  protected readonly clubRequired = 'Enter your club name.';
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly poolEnquiry = POOL_ENQUIRY;
@@ -159,10 +163,19 @@ export class EnquiryFormComponent extends SitePage {
 
   protected async submitProject(): Promise<void> {
     if (this.sending() || this.submitted()) return;
-    if (this.packageId() !== 'unsure' && !this.packageCatalogue.value() && !this.pendingRequest())
+    if (
+      !this.campaign &&
+      this.packageId() !== 'unsure' &&
+      !this.packageCatalogue.value() &&
+      !this.pendingRequest()
+    )
       return;
     this.submitAttempted.set(true);
-    if (!this.contactName().trim() || this.emailError() || !this.contactLocation().trim()) {
+    if (
+      !this.contactName().trim() ||
+      this.emailError() ||
+      (this.campaign ? !this.club().trim() : !this.contactLocation().trim())
+    ) {
       this.measurement.track('enquiry_error', { error: 'validation' });
       afterNextRender(
         () => {
@@ -172,39 +185,71 @@ export class EnquiryFormComponent extends SitePage {
       );
       return;
     }
+    if (
+      this.campaign &&
+      !this.pendingRequest() &&
+      (this.contactName().trim().length > 120 ||
+        this.contactEmail().trim().length > 254 ||
+        this.club().trim().length > 160 ||
+        this.contactLocation().trim().length > 160 ||
+        this.contactPhone().trim().length > 160 ||
+        this.contactNotes().trim().length > 4000)
+    ) {
+      this.deliveryError.set(
+        'Some details are too long. Keep your name within 120 characters, email within 254, club, location and phone within 160, and message within 4,000.',
+      );
+      return;
+    }
     const input: EnquirySubmission = this.pendingRequest() ?? {
       requestId: crypto.randomUUID(),
       language: this.locale,
       name: this.contactName().trim(),
       email: this.contactEmail().trim(),
-      formVersion: this.compact ? 'consultation-compact-v2' : 'consultation-v2',
-      fields: [
-        {
-          id: 'location',
-          label: this.copy.configure.location,
-          value: this.contactLocation().trim(),
-        },
-        { id: 'phone', label: this.copy.configure.phone, value: this.contactPhone().trim() },
-        {
-          id: 'service',
-          label: this.editorial.service,
-          value:
-            this.serviceChoices.find((item) => item.id === this.serviceId())?.label ??
-            this.editorial.unknown,
-        },
-        ...(this.serviceId() === 'pool'
-          ? [
-              {
-                id: 'package',
-                label: this.copy.configure.packageTitle,
-                value:
-                  this.packageChoices().find((item) => item.id === this.packageId())?.label ??
-                  this.editorial.unknown,
-              },
-            ]
-          : []),
-        { id: 'notes', label: this.editorial.notes, value: this.contactNotes().trim() },
-      ],
+      formVersion: this.campaign
+        ? 'football-discovery-v1'
+        : this.compact
+          ? 'consultation-compact-v2'
+          : 'consultation-v2',
+      fields: this.campaign
+        ? [
+            { id: 'club', label: 'Club', value: this.club().trim() },
+            { id: 'location', label: 'Location', value: this.contactLocation().trim() },
+            { id: 'phone', label: 'Phone', value: this.contactPhone().trim() },
+            {
+              id: 'notes',
+              label: 'What would you like to improve?',
+              value: this.contactNotes().trim(),
+            },
+            { id: 'audience', label: 'Audience', value: this.campaign.audience },
+            { id: 'landingPage', label: 'Landing page', value: this.campaign.path },
+          ]
+        : [
+            {
+              id: 'location',
+              label: this.copy.configure.location,
+              value: this.contactLocation().trim(),
+            },
+            { id: 'phone', label: this.copy.configure.phone, value: this.contactPhone().trim() },
+            {
+              id: 'service',
+              label: this.editorial.service,
+              value:
+                this.serviceChoices.find((item) => item.id === this.serviceId())?.label ??
+                this.editorial.unknown,
+            },
+            ...(this.serviceId() === 'pool'
+              ? [
+                  {
+                    id: 'package',
+                    label: this.copy.configure.packageTitle,
+                    value:
+                      this.packageChoices().find((item) => item.id === this.packageId())?.label ??
+                      this.editorial.unknown,
+                  },
+                ]
+              : []),
+            { id: 'notes', label: this.editorial.notes, value: this.contactNotes().trim() },
+          ],
     };
     this.pendingRequest.set(input);
     this.sending.set(true);
@@ -226,7 +271,9 @@ export class EnquiryFormComponent extends SitePage {
           response.status === 429
             ? $localize`:@@enquiry.rateLimit:Please wait before sending another enquiry. Your details are still here.`
             : response.status === 400
-              ? $localize`:@@enquiry.invalid:Check your details. Use no more than 120 characters for your name, 160 for your location and 4,000 for your message.`
+              ? this.campaign
+                ? 'Check your details. Use no more than 120 characters for your name, 254 for your email, 160 for your club or location, and 4,000 for your message.'
+                : $localize`:@@enquiry.invalid:Check your details. Use no more than 120 characters for your name, 160 for your location and 4,000 for your message.`
               : $localize`:@@enquiry.unavailable:We couldn’t confirm receipt. Your details are still here. Try again later, or email info@faunapoolen.se.`,
         );
         return;
@@ -234,10 +281,15 @@ export class EnquiryFormComponent extends SitePage {
       const receipt = (await response.json()) as { id?: string };
       if (receipt.id !== input.requestId) throw new Error('Invalid enquiry receipt');
       this.submitted.set(true);
-      this.measurement.track('generate_lead', {
-        packageId: this.packageId(),
-        service: this.serviceId(),
-      });
+      this.measurement.track(
+        'generate_lead',
+        this.campaign
+          ? {}
+          : {
+              packageId: this.packageId(),
+              service: this.serviceId(),
+            },
+      );
       this.scrollToConfigurator();
     } catch {
       this.measurement.track('enquiry_error', { error: 'unconfirmed' });

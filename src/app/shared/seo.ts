@@ -41,6 +41,8 @@ export interface PageSeo {
   /** Last significant content change (YYYY-MM-DD); omit when unknown. Also feeds the sitemap. */
   dateModified?: string;
   noindex?: boolean;
+  /** Explicit language coverage for standalone campaigns; omitted means all site locales. */
+  languages?: readonly (typeof PUBLIC_LANGUAGES)[number][];
   /**
    * A login-gated page (the admin studio). Supersedes `noindex`: the page is sent as
    * `noindex, nofollow` and stripped of every other indexing signal. `noindex` alone keeps a page
@@ -106,7 +108,7 @@ export class SeoTitleStrategy extends TitleStrategy {
     const enUrl = SITE_ORIGIN + enPath;
     const daUrl = SITE_ORIGIN + (seo.daPath ?? `/da${svPath}`);
     const alternates = Object.fromEntries(
-      PUBLIC_LANGUAGES.map((language) => [
+      (seo.languages ?? PUBLIC_LANGUAGES).map((language) => [
         language,
         language === 'sv'
           ? svUrl
@@ -170,7 +172,13 @@ export class SeoTitleStrategy extends TitleStrategy {
     this.meta.updateTag({ name: 'twitter:image', content: ogImage });
 
     this.setCanonical(canonical);
-    this.setAlternates(alternates, seo.defaultLanguage === 'sv' ? svUrl : enUrl);
+    if (seo.languages?.length === 1) {
+      this.document.head
+        .querySelectorAll("link[rel='alternate'][hreflang]")
+        .forEach((link) => link.remove());
+    } else {
+      this.setAlternates(alternates, seo.defaultLanguage === 'sv' ? svUrl : enUrl);
+    }
     this.setJsonLd(
       this.buildGraph(canonical, title, seo.description, inLanguage, ogImage, siteBase, seo),
     );

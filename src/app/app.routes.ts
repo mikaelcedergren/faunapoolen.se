@@ -1,4 +1,5 @@
 import type { Routes } from '@angular/router';
+import { footballRoutes } from './site/landing/football/football.routes';
 import { siteRoutes } from './site/site.routes';
 import type { PageSeo } from './shared/seo';
 import { LEGACY_REDIRECTS, publicLanguageFromPath } from '../../server/src/public-routes';
@@ -28,6 +29,7 @@ export const routes: Routes = [
     data: { seo: { path: '/admin/', description: '', private: true } satisfies PageSeo },
   })),
   ...siteRoutes,
+  ...footballRoutes,
   ...Object.entries(LEGACY_REDIRECTS)
     .filter(([from]) =>
       base === '/' ? publicLanguageFromPath(from) === 'sv' : from.startsWith(base),

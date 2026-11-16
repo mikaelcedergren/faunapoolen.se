@@ -1,7 +1,7 @@
 import { FAUNAPOOLEN_SERVICES } from './content/faunapoolen-editorial';
 import { DOCUMENT } from '@angular/common';
 import { inject, Injectable, signal } from '@angular/core';
-import { PUBLIC_CANONICAL_PATHS } from '../../../server/src/public-routes';
+import { PUBLIC_CANONICAL_PATHS, FOOTBALL_LANDING_PATHS } from '../../../server/src/public-routes';
 import { SiteMarketing } from './site-marketing';
 
 type Preference = 'unset' | 'allowed' | 'denied';
@@ -28,7 +28,7 @@ const PROPERTY = 'G-E1BFSP43WZ';
 // Account-side collection restrictions were rechecked on 6 November 2026.
 // The owner authorized the enabled release for controlled live payload verification.
 const GOOGLE_COLLECTION_REVIEWED: boolean = true;
-const paths = new Set(PUBLIC_CANONICAL_PATHS);
+const paths = new Set([...PUBLIC_CANONICAL_PATHS, ...FOOTBALL_LANDING_PATHS]);
 const sourceGroups = ['direct', 'internal', 'search', 'referral', 'paid'] as const;
 type SourceGroup = (typeof sourceGroups)[number];
 

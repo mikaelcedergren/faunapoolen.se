@@ -105,6 +105,28 @@ export const PUBLIC_CANONICAL_PATHS = PUBLIC_LANGUAGES.flatMap((locale) => [
     (slug) => `${locale === 'sv' ? '' : '/' + locale}/blog/posts/${slug}`,
   ),
 ]);
+/** Isolated English campaign routes. Never include these in PUBLIC_CANONICAL_PATHS. */
+export const FOOTBALL_LANDING_SLUGS = [
+  'ceos',
+  'finance-directors',
+  'facilities-managers',
+  'grounds-managers',
+  'sustainability-leaders',
+  'training-ground-operations',
+  'performance-directors',
+  'medical-teams',
+  'sporting-directors',
+  'player-welfare',
+  'development-directors',
+  'commercial-directors',
+  'water-systems',
+  'player-environments',
+  'ecosystem',
+] as const;
+export const FOOTBALL_LANDING_PATHS = FOOTBALL_LANDING_SLUGS.map(
+  (slug) => `/en/landing/football/${slug}/`,
+);
+
 const legacy = {
   about: 'about',
   services: 'waterscapes',

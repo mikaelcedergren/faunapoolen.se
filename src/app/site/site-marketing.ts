@@ -2,11 +2,11 @@ import { DOCUMENT } from '@angular/common';
 import { inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router } from '@angular/router';
-import { PUBLIC_CANONICAL_PATHS } from '../../../server/src/public-routes';
+import { PUBLIC_CANONICAL_PATHS, FOOTBALL_LANDING_PATHS } from '../../../server/src/public-routes';
 import { MetaPixel, type MetaEvent } from './meta-pixel';
 
 const KEY = 'fp-marketing-consent-v1';
-const paths = new Set(PUBLIC_CANONICAL_PATHS);
+const paths = new Set([...PUBLIC_CANONICAL_PATHS, ...FOOTBALL_LANDING_PATHS]);
 
 @Injectable({ providedIn: 'root' })
 export class SiteMarketing {

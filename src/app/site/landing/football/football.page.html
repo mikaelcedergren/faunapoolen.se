@@ -1,0 +1,300 @@
+<div class="cx-page fp-site fp-landing" id="intro">
+  <a class="landing-skip" [href]="path + '#main'">Skip to content</a>
+  <cx-masthead
+    [items]="navItems"
+    [frostOnScroll]="true"
+    [overlay]="true"
+    menuAriaLabel="On this page"
+  >
+    <span brand class="fp-wordmark">
+      <img
+        cxMastheadSymbol
+        src="/assets/images/faunapoolen/faunapoolen-logo-square.png"
+        alt=""
+        width="512"
+        height="512"
+      />
+      <span cxMastheadName>Faunapoolen</span>
+    </span>
+    <cx-button actions text="Request a discovery call" mood="primary" [href]="contactHref" />
+  </cx-masthead>
+  <main id="main">
+    <cx-hero
+      [heading]="campaign.title"
+      headingClass="cx-font-regular"
+      layout="cover"
+      align="center"
+      [underMasthead]="true"
+      [overlayOpacity]="65"
+    >
+      @if (campaign.eyebrow) {
+        <p context class="cx-text-accent">{{ campaign.eyebrow }}</p>
+      }
+      <p body>{{ campaign.intro }}</p>
+      <cx-button
+        actions
+        text="Request a discovery call"
+        mood="primary"
+        size="large"
+        appendIcon="arrow-right"
+        [href]="contactHref"
+      />
+      <img
+        media
+        [src]="campaign.image.src"
+        [alt]="campaign.image.alt"
+        [width]="images[campaign.image.src].width"
+        [height]="images[campaign.image.src].height"
+        fetchpriority="high"
+      />
+    </cx-hero>
+    <fp-certification-strip />
+    <div class="cx-container landing-priorities">
+      <cx-inline gap="xl" [wrap]="true" justify="center">
+        <p>Water management & biodiversity</p>
+        <p>Player recovery & mental wellbeing</p>
+      </cx-inline>
+      <p class="fp-body-sm cx-text-muted">
+        Landscape and product images illustrate possible designs, not completed Faunapoolen club
+        projects.
+      </p>
+    </div>
+    @for (section of sections; track section.id; let index = $index) {
+      <section
+        [id]="section.id"
+        class="landing-section cx-scroll-target"
+        [class.fp-band]="index % 2 === 1"
+        [attr.aria-labelledby]="section.id + '-title'"
+      >
+        <div class="cx-container fp-section">
+          <cx-stack gap="xl">
+            <div
+              [class.fp-feature]="section.image && !section.map"
+              [class.fp-feature--wide-image]="section.image && !section.map"
+            >
+              <cx-stack gap="lg" class="landing-intro">
+                @if (section.eyebrow) {
+                  <p class="cx-text-accent">{{ section.eyebrow }}</p>
+                }
+                <h2 class="fp-heading cx-font-serif cx-font-regular" [id]="section.id + '-title'">
+                  {{ section.title }}
+                </h2>
+                @for (paragraph of section.paragraphs; track $index) {
+                  <p class="fp-body-lg">{{ paragraph }}</p>
+                }
+              </cx-stack>
+              @if (section.image && !section.map) {
+                <img
+                  class="fp-photo landing-photo"
+                  [src]="section.image.src"
+                  [alt]="section.image.alt"
+                  [attr.srcset]="images[section.image.src].srcset"
+                  sizes="(max-width: 719px) calc(100vw - 48px), 40vw"
+                  [width]="images[section.image.src].width"
+                  [height]="images[section.image.src].height"
+                  loading="lazy"
+                  decoding="async"
+                />
+              }
+            </div>
+            @if (section.image && section.map) {
+              <img
+                class="fp-photo landing-map"
+                [src]="section.image.src"
+                [alt]="section.image.alt"
+                [attr.srcset]="images[section.image.src].srcset"
+                sizes="(max-width: 1279px) calc(100vw - 48px), 1180px"
+                [width]="images[section.image.src].width"
+                [height]="images[section.image.src].height"
+                loading="lazy"
+                decoding="async"
+              />
+            }
+            @if (section.cards.length) {
+              <cx-grid [columns]="section.cards.length === 2 ? 2 : 3" [columnsMobile]="1" gap="xl">
+                @for (card of section.cards; track $index) {
+                  <article class="landing-card">
+                    <cx-stack gap="lg">
+                      @if (card.image) {
+                        <img
+                          class="fp-guidance-photo"
+                          [src]="card.image.src"
+                          [alt]="card.image.alt"
+                          [attr.srcset]="images[card.image.src].srcset"
+                          [sizes]="
+                            section.cards.length === 2
+                              ? '(max-width: 719px) calc(100vw - 48px), 50vw'
+                              : '(max-width: 719px) calc(100vw - 48px), 33vw'
+                          "
+                          [width]="images[card.image.src].width"
+                          [height]="images[card.image.src].height"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      }
+                      @if (card.eyebrow) {
+                        <p class="cx-text-accent">{{ card.eyebrow }}</p>
+                      }
+                      <h3 class="cx-font-serif cx-font-regular cx-text-title-1">
+                        {{ card.title }}
+                      </h3>
+                      @for (paragraph of card.paragraphs; track $index) {
+                        <p class="fp-body-lg">{{ paragraph }}</p>
+                      }
+                      @if (card.items.length) {
+                        <ul class="landing-list">
+                          @for (item of card.items; track $index) {
+                            <li>{{ item }}</li>
+                          }
+                        </ul>
+                      }
+                    </cx-stack>
+                  </article>
+                }
+              </cx-grid>
+            }
+            @if (section.products.length) {
+              <cx-grid
+                [columns]="section.products.length === 1 ? 1 : 2"
+                [columnsMobile]="1"
+                gap="2xl"
+              >
+                @for (product of section.products; track product.id) {
+                  <article
+                    [id]="product.id"
+                    class="landing-product cx-scroll-target"
+                    [class.landing-product-single]="section.products.length === 1"
+                  >
+                    @if (product.image) {
+                      <img
+                        class="fp-photo"
+                        [src]="product.image.src"
+                        [alt]="product.image.alt"
+                        [attr.srcset]="images[product.image.src].srcset"
+                        sizes="(max-width: 719px) calc(100vw - 48px), (max-width: 1279px) 50vw, 590px"
+                        [width]="images[product.image.src].width"
+                        [height]="images[product.image.src].height"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    }
+                    <cx-stack gap="lg">
+                      <h3 class="fp-subheading cx-font-serif cx-font-regular">
+                        {{ product.title }}
+                      </h3>
+                      @if (product.eyebrow && !product.eyebrow.startsWith('FAUNAPOOLEN')) {
+                        <p class="cx-text-accent">{{ product.eyebrow }}</p>
+                      }
+                      @for (paragraph of product.paragraphs; track $index) {
+                        <p class="fp-body-lg">{{ paragraph }}</p>
+                      }
+                      @if (product.items.length) {
+                        <h4 class="cx-text-body-lg cx-font-semibold">Included in this product</h4>
+                        <ul class="landing-list">
+                          @for (item of product.items; track $index) {
+                            <li>{{ item }}</li>
+                          }
+                        </ul>
+                      }
+                    </cx-stack>
+                  </article>
+                }
+              </cx-grid>
+            }
+            @if (section.quotes.length) {
+              <cx-grid [columns]="section.quotes.length === 1 ? 1 : 3" [columnsMobile]="1" gap="xl">
+                @for (quote of section.quotes; track $index) {
+                  <figure class="landing-quote">
+                    <blockquote>
+                      <p>{{ quote.text }}</p>
+                    </blockquote>
+                    <figcaption>
+                      <cx-stack gap="md">
+                        <p>{{ quote.attribution }}</p>
+                        @if (quote.context) {
+                          <p>{{ quote.context }}</p>
+                        }
+                        @if (quote.source) {
+                          <p class="cx-text-muted">{{ quote.source }}</p>
+                        }
+                      </cx-stack>
+                    </figcaption>
+                  </figure>
+                }
+              </cx-grid>
+            }
+            @if (section.note) {
+              <p class="fp-body-sm cx-text-muted landing-note">{{ section.note }}</p>
+            }
+            @if (section.id === 'next-steps' || section.products.length > 1) {
+              <cx-inline
+                ><cx-button
+                  text="Request a discovery call"
+                  mood="primary"
+                  [href]="contactHref"
+                  appendIcon="arrow-right"
+              /></cx-inline>
+            }
+          </cx-stack>
+        </div>
+      </section>
+    }
+    <section
+      id="conversation"
+      class="fp-band cx-scroll-target"
+      aria-labelledby="conversation-title"
+    >
+      <div class="cx-container fp-section fp-enquiry">
+        <div class="cx-editorial fp-enquiry-intro">
+          <p class="cx-text-accent">{{ campaign.contactEyebrow }}</p>
+          <h2 id="conversation-title" class="fp-heading cx-font-regular">
+            Request a discovery call.
+          </h2>
+          <p>
+            Tell us what you’d like to achieve at your club. We’ll get in touch to explore the
+            possibilities.
+          </p>
+        </div>
+        <div>
+          <fp-enquiry-form [campaign]="formContext" />
+          <fp-direct-contact />
+        </div>
+      </div>
+    </section>
+    <section class="cx-container fp-section" aria-labelledby="partners-title">
+      <cx-stack gap="xl">
+        <h2 id="partners-title" class="fp-heading cx-font-serif cx-font-regular">Our partners</h2>
+        <cx-grid [columns]="3" [columnsMobile]="1" gap="xl">
+          @for (partner of partners; track partner.name) {
+            <figure class="landing-partner">
+              <img
+                [src]="partner.src"
+                [alt]="partner.name"
+                width="240"
+                height="96"
+                loading="lazy"
+              />
+              @if (partner.name === 'BlueGreen Solutions') {
+                <figcaption>{{ partner.name }}</figcaption>
+              }
+            </figure>
+          }
+        </cx-grid>
+      </cx-stack>
+    </section>
+  </main>
+  <footer class="fp-footer">
+    <div class="cx-container landing-footer">
+      <cx-inline gap="lg" justify="between" [wrap]="true">
+        <cx-stack gap="sm"
+          ><span class="cx-font-serif cx-text-title-2">Faunapoolen</span>
+          <p>Football water & player environments · Faunapoolen AB</p></cx-stack
+        >
+        <a [href]="path + '#intro'">Back to top ↑</a>
+      </cx-inline>
+      @if (measurement.available() || marketing.available()) {
+        <fp-cookie-notice [detailsHref]="path + '#conversation'" />
+      }
+    </div>
+  </footer>
+</div>

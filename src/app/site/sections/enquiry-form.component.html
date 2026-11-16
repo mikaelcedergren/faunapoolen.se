@@ -1,18 +1,29 @@
 <section
   id="configurator"
   class="cx-scroll-target fp-enquiry-form"
-  [attr.aria-label]="poolJourney ? poolEnquiry.cta : copy.configure.title"
+  [attr.aria-label]="
+    campaign ? 'Request a discovery call' : poolJourney ? poolEnquiry.cta : copy.configure.title
+  "
 >
   <form
     method="post"
     novalidate
-    (input)="measurement.track('enquiry_start', { packageId: packageId(), service: serviceId() })"
+    (input)="
+      measurement.track(
+        'enquiry_start',
+        campaign ? {} : { packageId: packageId(), service: serviceId() }
+      )
+    "
     (submit)="$event.preventDefault(); submitProject()"
   >
     <cx-stack gap="xl">
       @if (submitted()) {
         <cx-alert [heading]="receivedTitle" mood="success">{{
-          poolJourney ? poolEnquiry.received : receivedBody
+          campaign
+            ? 'Thank you. We’ll get in touch to discuss your club’s plans and arrange a discovery call.'
+            : poolJourney
+              ? poolEnquiry.received
+              : receivedBody
         }}</cx-alert>
       } @else {
         <cx-grid [columns]="2" [columnsMobile]="1" gap="xl">
@@ -34,14 +45,27 @@
             [validation]="emailError()"
             (valueChange)="contactEmail.set($event)"
           />
+          @if (campaign) {
+            <cx-text-field
+              [disabled]="!ready() || !!pendingRequest()"
+              label="Club"
+              size="large"
+              name="organization"
+              autocomplete="organization"
+              [value]="club()"
+              [validation]="fieldError(club(), clubRequired)"
+              (valueChange)="club.set($event)"
+            />
+          }
           <cx-text-field
             [disabled]="!ready() || !!pendingRequest()"
-            [label]="copy.configure.location"
+            [label]="campaign ? 'Location' : copy.configure.location"
+            [optional]="!!campaign"
             size="large"
             name="postal-code"
             autocomplete="postal-code"
             [value]="contactLocation()"
-            [validation]="fieldError(contactLocation(), locationRequired)"
+            [validation]="campaign ? undefined : fieldError(contactLocation(), locationRequired)"
             (valueChange)="contactLocation.set($event)"
           />
           <cx-text-field
@@ -55,7 +79,7 @@
             (valueChange)="contactPhone.set($event)"
           />
         </cx-grid>
-        @if (!poolJourney) {
+        @if (!campaign && !poolJourney) {
           <cx-dropdown
             [disabled]="!ready() || !!pendingRequest()"
             [label]="editorial.service"
@@ -66,7 +90,7 @@
             (valueChange)="selectService($event)"
           />
         }
-        @if (serviceId() === 'pool' && (!compact || packageId() !== 'unsure')) {
+        @if (!campaign && serviceId() === 'pool' && (!compact || packageId() !== 'unsure')) {
           @if (packageCatalogue.loading()) {
             <p role="status">{{ pricesLoading }}</p>
           } @else if (packageCatalogue.error()) {
@@ -85,7 +109,7 @@
         }
         <cx-text-area
           [disabled]="!ready() || !!pendingRequest()"
-          [label]="editorial.notes"
+          [label]="campaign ? 'What would you like to improve?' : editorial.notes"
           [optional]="true"
           size="large"
           [value]="contactNotes()"
@@ -96,15 +120,25 @@
         />
         <cx-stack gap="lg" align="start">
           <p class="fp-body-sm cx-text-muted">
-            {{ copy.configure.nonBinding }} {{ privacyNotice }}
+            {{
+              campaign
+                ? 'There is no commitment. We’ll discuss the site and scope with you before quoting.'
+                : copy.configure.nonBinding
+            }}
+            {{ privacyNotice }}
           </p>
           @if (deliveryError()) {
             <cx-alert mood="danger" [heading]="deliveryError()" />
           }
           <cx-button
             type="submit"
-            [text]="submitLabel"
-            [disabled]="packageId() !== 'unsure' && !packageCatalogue.value() && !pendingRequest()"
+            [text]="campaign ? 'Request a discovery call' : submitLabel"
+            [disabled]="
+              !campaign &&
+              packageId() !== 'unsure' &&
+              !packageCatalogue.value() &&
+              !pendingRequest()
+            "
             [loading]="!ready() || sending()"
             size="large"
             mood="primary"
