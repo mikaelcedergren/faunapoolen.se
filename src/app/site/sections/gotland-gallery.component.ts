@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { CxLightboxComponent, type CxLightboxImage } from '@mikaelcedergren/cx-framework';
+import { CxLightboxComponent, type CxLightboxFile } from '@mikaelcedergren/cx-framework';
 import { FAUNAPOOLEN_EVIDENCE_COPY } from '../content/faunapoolen-evidence';
 import { GOTLAND_COPY, GOTLAND_MEDIA } from '../content/faunapoolen-gotland';
 
@@ -8,7 +8,7 @@ import { GOTLAND_COPY, GOTLAND_MEDIA } from '../content/faunapoolen-gotland';
   imports: [CxLightboxComponent],
   template: `
     <cx-lightbox
-      [images]="galleryImages"
+      [files]="galleryFiles"
       [open]="open()"
       [index]="index()"
       (indexChange)="index.set($event)"
@@ -24,8 +24,9 @@ export class GotlandGalleryComponent {
   protected readonly evidence = FAUNAPOOLEN_EVIDENCE_COPY;
 
   private readonly photos = GOTLAND_MEDIA.filter((item) => item.kind === 'photo');
-  protected readonly galleryImages: CxLightboxImage[] = this.photos.map(({ src, alt }) => ({
+  protected readonly galleryFiles: CxLightboxFile[] = this.photos.map(({ src, alt }) => ({
     src,
+    name: src.slice(src.lastIndexOf('/') + 1),
     alt,
   }));
   protected readonly galleryCopy = GOTLAND_COPY;
