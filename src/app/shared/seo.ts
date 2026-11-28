@@ -41,6 +41,8 @@ export interface PageSeo {
   /** Last significant content change (YYYY-MM-DD); omit when unknown. Also feeds the sitemap. */
   dateModified?: string;
   noindex?: boolean;
+  /** A standalone page may have a different language from the surrounding route tree. */
+  contentLanguage?: (typeof PUBLIC_LANGUAGES)[number];
   /** Explicit language coverage for standalone campaigns; omitted means all site locales. */
   languages?: readonly (typeof PUBLIC_LANGUAGES)[number][];
   /**
@@ -93,7 +95,7 @@ export class SeoTitleStrategy extends TitleStrategy {
 
     const seo = (route.data['seo'] as PageSeo | undefined) ?? { path: '/', description: '' };
     const title = this.buildTitle(snapshot) ?? 'Faunapoolen';
-    const candidate = this.localeId.split('-')[0];
+    const candidate = seo.contentLanguage ?? this.localeId.split('-')[0];
     const lang = isPublicLanguage(candidate) ? candidate : 'en';
     const inLanguage = LANGUAGE_LOCALES[lang];
 

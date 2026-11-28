@@ -235,7 +235,7 @@ export function createEnquiryService({
       .update('enquiries:' + value)
       .digest('hex');
   return {
-    submit(value) {
+    submit(value, onAccepted) {
       const input = submission(value),
         json = JSON.stringify(input),
         hash = createHash('sha256').update(json).digest('hex');
@@ -302,6 +302,7 @@ export function createEnquiryService({
           "INSERT INTO enquiry_notifications(enquiry_id,execution_scope,state,available_at,updated_at) VALUES(?,?,'queued',?,?)",
           [input.requestId, executionScope, time, timestamp],
         );
+        onAccepted?.();
         return { id: input.requestId };
       });
     },

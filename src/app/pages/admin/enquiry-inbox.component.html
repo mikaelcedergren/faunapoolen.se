@@ -47,7 +47,7 @@
             </cx-stack>
             <p>
               Submitted by {{ enquiry.name || enquiry.email }} ·
-              {{ languageNames[enquiry.language ?? 'en'] }}
+              {{ languageNames[enquiry.language] }}
             </p>
             @let answers = answeredFields(enquiry);
             @if (answers.length) {
@@ -55,7 +55,23 @@
                 @for (field of answers; track field.id) {
                   <cx-stack gap="xs">
                     <strong>{{ field.label }}</strong>
-                    <p>{{ field.value }}</p>
+                    @if (enquiry.formVersion === studioVersion && isStudioThumbnail(field)) {
+                      <img
+                        [src]="field.value"
+                        width="192"
+                        height="128"
+                        alt="Submitted garden design"
+                      />
+                      @if (enquiry.fields.some(hasSnapshot)) {
+                        <cx-button
+                          text="View submitted design"
+                          size="small"
+                          (pressed)="openDesign(enquiry.requestId)"
+                        />
+                      }
+                    } @else {
+                      <p>{{ field.value }}</p>
+                    }
                   </cx-stack>
                 }
               </cx-stack>
@@ -182,3 +198,19 @@
     }
   }
 </cx-stack>
+
+@if (fullPreview()) {
+  <cx-dialog
+    [open]="true"
+    variant="info"
+    heading="Submitted garden design"
+    primaryText="Done"
+    (dismiss)="fullPreview.set('')"
+    (primary)="fullPreview.set('')"
+    ><img
+      body
+      [src]="fullPreview()"
+      style="width: 100%; height: auto"
+      alt="Full submitted garden design"
+  /></cx-dialog>
+}

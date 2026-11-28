@@ -1,3 +1,4 @@
+import { deliverStudioMail } from './studio-mail.js';
 import type { PublicLanguage } from './public-routes.js';
 import { randomUUID } from 'node:crypto';
 import {
@@ -156,9 +157,20 @@ export function createEnquiryMailWorker({
   }
   function runOnce(): Promise<void> {
     if (active) return active;
-    active = deliver().finally(() => {
-      active = undefined;
-    });
+    active = deliver()
+      .then(() =>
+        deliverStudioMail(
+          database,
+          executionScope,
+          configuration.apiKey,
+          fetcher,
+          now,
+          abort.signal,
+        ),
+      )
+      .finally(() => {
+        active = undefined;
+      });
     return active;
   }
   function schedule(): void {

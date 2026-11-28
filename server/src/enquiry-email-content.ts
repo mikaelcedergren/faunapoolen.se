@@ -1,3 +1,4 @@
+import { isStudioThumbnail } from './enquiry-contracts.js';
 import { LANGUAGE_ENGLISH_NAMES } from './public-routes.js';
 import type { EnquirySubmission } from './enquiry-contracts.js';
 
@@ -21,7 +22,13 @@ export function enquiryEmailContent(
   const name = input.name?.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
   const heading = name ? `New enquiry from ${name}` : 'New website enquiry';
   const language = LANGUAGE_ENGLISH_NAMES[input.language ?? 'en'];
-  const fields = input.fields.filter((field) => field.value.trim());
+  const fields = input.fields
+    .filter((field) => field.value.trim())
+    .map((field) =>
+      isStudioThumbnail(field)
+        ? { ...field, value: 'View the garden preview in the customer inbox.' }
+        : field,
+    );
   const isMessage = (field: (typeof fields)[number]) => ['notes', 'message'].includes(field.id);
   const messages = fields.filter(isMessage);
   const details = fields.filter((field) => !isMessage(field));

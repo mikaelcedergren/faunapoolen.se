@@ -4,6 +4,8 @@ Allow: /
 # The admin is login-gated and must never be indexed. Each locale path is listed
 # because a Disallow is a literal prefix match. Every public
 # page stays crawlable through the Allow above.
+Disallow: /design
+Disallow: /api/studio
 Disallow: /admin
 Disallow: /en/admin
 Disallow: /da/admin

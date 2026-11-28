@@ -32,6 +32,7 @@ import {
   type FaunapoolenEnvironment,
 } from './environment.js';
 import { createGenerationService } from './generation-service.js';
+import { createStudioService } from './studio-service.js';
 import { createEnquiryService } from './enquiry-service.js';
 import { createPackageService } from './package-service.js';
 import { verifyFaunapoolenDatabase } from './database.js';
@@ -109,7 +110,14 @@ export async function startFaunapoolenServer({
       generations: persistence.generations,
       providerConfigured: environment.generationEnabled,
     });
+    const studio = createStudioService(
+      persistence.database.sqlite,
+      environment.execution.executionScope,
+      environment.appOrigin,
+      environment.execution.dataMode === 'isolated',
+    );
     const app = createFaunapoolenApplication({
+      studio,
       packageService: createPackageService(
         persistence.database.sqlite,
         environment.releaseValidation ? 'test' : environment.execution.executionScope,
@@ -137,6 +145,10 @@ export async function startFaunapoolenServer({
       host: environment.host,
       port: environment.port,
     });
+    const cleanup = setInterval(() => {
+      studio.clean();
+    }, 3600000);
+    cleanup.unref();
     const httpShutdown = createGracefulShutdown({
       server,
       timeoutMs: HTTP_SHUTDOWN_TIMEOUT_MS,
@@ -153,6 +165,7 @@ export async function startFaunapoolenServer({
           closeHttp: () => httpShutdown.close(reason),
           closePersistence: () => {
             if (!persistenceOpen) return;
+            clearInterval(cleanup);
             persistenceOpen = false;
             persistence.close();
           },

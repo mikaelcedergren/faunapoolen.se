@@ -14,6 +14,25 @@ const notFound = {
 };
 
 export const routes: Routes = [
+  ...(base === '/'
+    ? [
+        {
+          path: 'design',
+          loadComponent: () => import('./site/design/design.page').then((m) => m.DesignStudioPage),
+          title: 'Design studio | Faunapoolen',
+          data: {
+            seo: {
+              path: '/design/',
+              enPath: '/design/',
+              contentLanguage: 'en',
+              languages: ['en'],
+              description: 'Try a nature pool in three different gardens.',
+              noindex: true,
+            } satisfies PageSeo,
+          },
+        },
+      ]
+    : []),
   ...[
     'admin',
     'admin/enquiries',

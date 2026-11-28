@@ -1,5 +1,13 @@
 import type { PublicLanguage } from './public-routes.js';
-/** Product-owned transport contract. Types only: safe for the public form and private inbox. */
+export const STUDIO_FORM_VERSION = 'design-studio-v1';
+export function isStudioThumbnail(field: EnquiryField): boolean {
+  return (
+    field.id === 'designThumbnail' &&
+    field.value.length <= 4000 &&
+    /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(field.value)
+  );
+}
+/** Product-owned transport contract. Shared by the public form and private inbox. */
 export interface EnquiryInput {
   requestId: string;
   language: PublicLanguage;
@@ -63,7 +71,7 @@ export interface EnquiryRecord {
   updatedAt: string;
 }
 export interface EnquiryService {
-  submit(value: unknown): { id: string };
+  submit(value: unknown, onAccepted?: () => void): { id: string };
   list(): EnquiryRecord[];
   customers(): CustomerRecord[];
   updateCustomer(id: string, value: unknown): CustomerRecord;

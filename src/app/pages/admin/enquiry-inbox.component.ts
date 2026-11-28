@@ -1,3 +1,4 @@
+import { STUDIO_FORM_VERSION, isStudioThumbnail } from '../../../../server/src/enquiry-contracts';
 import { LANGUAGE_ENGLISH_NAMES } from '../../../../server/src/public-routes';
 import {
   afterNextRender,
@@ -14,6 +15,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import {
   CxAlertComponent,
   CxButtonComponent,
+  CxDialogComponent,
   CxToggleChipGroupComponent,
   CxInlineComponent,
   CxStackComponent,
@@ -35,6 +37,7 @@ import type {
   imports: [
     CxAlertComponent,
     CxButtonComponent,
+    CxDialogComponent,
     CxToggleChipGroupComponent,
     CxInlineComponent,
     CxStackComponent,
@@ -46,6 +49,23 @@ import type {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EnquiryInboxComponent {
+  protected readonly studioVersion = STUDIO_FORM_VERSION;
+  protected readonly isStudioThumbnail = isStudioThumbnail;
+  protected readonly hasSnapshot = (f: { id: string }) => f.id === 'studioSnapshot';
+  protected readonly fullPreview = signal('');
+  protected async openDesign(id: string) {
+    try {
+      const response = await this.request('/api/admin/enquiries/' + id + '/design');
+      const { scene } = await response.json();
+      const { renderScene, isScene } = await import('../../site/design/studio-scene');
+      if (!isScene(scene)) throw Error();
+      this.fullPreview.set((await renderScene(scene, 1200)).toDataURL('image/jpeg', 0.88));
+    } catch {
+      this.error.set(
+        'The full garden could not be opened. The submitted thumbnail is available below.',
+      );
+    }
+  }
   protected readonly languageNames = LANGUAGE_ENGLISH_NAMES;
   readonly sessionExpired = output<void>();
   private readonly lifetime = new AbortController();
@@ -122,7 +142,7 @@ export class EnquiryInboxComponent {
     afterNextRender(() => void this.reload());
   }
   protected answeredFields(enquiry: EnquiryRecord) {
-    return enquiry.fields.filter((field) => field.value);
+    return enquiry.fields.filter((field) => field.value && field.id !== 'studioSnapshot');
   }
   protected date(value: string): string {
     return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(

@@ -1,3 +1,4 @@
+import { sendEnquiry } from './send-enquiry';
 import {
   afterNextRender,
   booleanAttribute,
@@ -255,12 +256,7 @@ export class EnquiryFormComponent extends SitePage {
     this.sending.set(true);
     this.deliveryError.set('');
     try {
-      const response = await fetch('/api/enquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(input),
-        signal: AbortSignal.timeout(20000),
-      });
+      const response = await sendEnquiry(input);
       if (!response.ok) {
         this.measurement.track('enquiry_error', {
           error: response.status === 429 ? 'rate_limit' : 'unconfirmed',

@@ -28,6 +28,7 @@ import type { BrowserServing } from '@mikaelcedergren/cx-framework/server/static
 import express, { type NextFunction, type Request, type Response } from 'express';
 
 import { parseCopyRefinement } from './copy-refinement.js';
+import type { createStudioService } from './studio-service.js';
 import type { EnquiryService } from './enquiry-contracts.js';
 import type { PackageService } from './package-contracts.js';
 import { type AuthenticatedOwnerSession, type OwnerAuthService } from './auth-service.js';
@@ -57,6 +58,7 @@ export interface FaunapoolenApplicationOptions {
   readonly databaseReadiness: DatabaseReadiness;
   readonly environment: FaunapoolenEnvironment;
   readonly generationService: GenerationService;
+  readonly studio?: ReturnType<typeof createStudioService>;
   readonly enquiryService: EnquiryService;
   readonly packageService: PackageService;
   readonly socialService: SocialService;
@@ -75,6 +77,7 @@ export function createFaunapoolenApplication({
   environment,
   generationService,
   enquiryService,
+  studio,
   packageService,
   socialService,
   socialAi,
@@ -103,6 +106,24 @@ export function createFaunapoolenApplication({
   app.get('/api/packages', noStoreHeader(), (_request, response) => {
     response.json(packageService.read());
   });
+  if (studio)
+    app.post(
+      '/api/studio/:action',
+      noStoreHeader(),
+      originGuard,
+      express.json({ limit: '2400kb' }),
+      (req, res) => {
+        res.json(
+          studio.handle(
+            String(req.params['action']),
+            req.headers.authorization,
+            req.body,
+            enquiryService,
+            packageService,
+          ),
+        );
+      },
+    );
   app.post('/api/enquiries', noStoreHeader(), originGuard, jsonBody, (request, response) => {
     const receipt = enquiryService.submit(request.body);
     response.status(201).json(receipt);
@@ -143,6 +164,10 @@ export function createFaunapoolenApplication({
   // Authentication makes the first decision for protected endpoints. A signed-out mutation stays
   // a 401 even when the caller also omits Origin or sends malformed JSON.
   app.use(ADMIN_API_PATH, requireOwnerSession(authService));
+  if (studio)
+    app.get(ADMIN_API_PATH + '/enquiries/:id/design', (req, res) =>
+      res.json({ scene: studio.submitted(String(req.params['id'])) }),
+    );
   app.use(ADMIN_API_PATH, originGuard);
   mountSocialRoutes(app, socialService, socialAi, environment.generationEnabled);
   app.use(ADMIN_API_PATH, jsonBody);

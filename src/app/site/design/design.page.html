@@ -1,0 +1,552 @@
+<main class="studio" lang="en">
+  <h1 class="sr">Faunapoolen design studio</h1>
+  <p class="small-screen">Open the design studio on a larger screen to arrange your garden.</p>
+  <input
+    #file
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    hidden
+    (change)="upload(file.files?.[0]); file.value = ''"
+  />
+  @if (loading()) {
+    <p role="status" class="loading">Opening your garden…</p>
+  } @else if (welcome()) {
+    <section class="welcome" aria-label="Start a garden design">
+      <div class="welcome-photo">
+        <img [src]="gardens[0].src" alt="A sunlit orchard lawn" /><img
+          class="sample-pool"
+          [src]="items.pool.src"
+          alt="Nature pool with a planted shoreline"
+        />
+      </div>
+      <div class="welcome-actions">
+        <h2>Design your nature pool</h2>
+        <p>Choose where to start your garden.</p>
+        <button class="start-choice" (click)="file.click()">
+          <span class="choice-picture upload-symbol" aria-hidden="true">＋</span>Use my garden photo
+        </button>
+        <button
+          class="start-choice"
+          [attr.aria-expanded]="samplePicker()"
+          (click)="samplePicker.set(!samplePicker())"
+        >
+          <img class="choice-picture" [src]="gardens[0].src" alt="" />Try a sample garden
+        </button>
+        @if (samplePicker()) {
+          <div class="backgrounds sample-choices">
+            @for (g of gardens; track g.id) {
+              <button
+                class="tile"
+                [attr.aria-label]="'Start with ' + g.name"
+                (click)="start(true, g.id)"
+              >
+                <img [src]="g.src" alt="" /><span>{{ g.name }}</span>
+              </button>
+            }
+          </div>
+        }
+        <button class="start-choice" (click)="start(false)">
+          <span class="choice-picture blank-symbol" aria-hidden="true"></span>Start blank
+        </button>
+      </div>
+    </section>
+  } @else {
+    <div class="workbench">
+      <section
+        class="desk"
+        aria-label="Garden canvas"
+        (dragover)="dragOver($event)"
+        (drop)="drop($event)"
+        (dragleave)="over.set(false)"
+      >
+        <div class="artboard-wrap" (pointerdown)="clear()">
+          <div class="artboard-stack">
+            <div class="artboard-caption">{{ name(scene().background) }}</div>
+            <div
+              #stage
+              class="artboard"
+              tabindex="0"
+              role="group"
+              aria-label="Design canvas"
+              [class.drop-target]="over()"
+              (pointerdown)="pointerStart($event, 'background')"
+              (pointermove)="pointerMove($event)"
+              (pointerup)="pointerEnd($event)"
+              (pointercancel)="pointerEnd($event, true)"
+              (lostpointercapture)="pointerEnd($event, true)"
+            >
+              @if (source(scene().background); as src) {
+                <img
+                  class="garden-photo"
+                  [src]="src"
+                  [alt]="name(scene().background)"
+                  draggable="false"
+                  [style.left.%]="scene().background.x"
+                  [style.top.%]="scene().background.y"
+                  [style.width.%]="bgSize().width"
+                  [style.height.%]="bgSize().height"
+                />
+              }
+              @if (!original()) {
+                @for (l of scene().layers; track l.id) {
+                  <div
+                    class="object"
+                    [attr.data-kind]="l.kind"
+                    [style.left.%]="l.x"
+                    [style.top.%]="l.y"
+                    [style.width.%]="l.width"
+                    [style.transform]="'translate(-50%, -50%) rotate(' + l.angle + 'deg)'"
+                  >
+                    <button
+                      class="object-hit"
+                      [attr.aria-label]="'Select ' + label(l)"
+                      (pointerdown)="pointerStart($event, l.id)"
+                      (click)="select(l.id)"
+                    >
+                      <img [src]="image(l)" alt="" draggable="false" />
+                    </button>
+                  </div>
+                }
+                @if (guideX()) {
+                  <span class="guide vertical"></span>
+                }
+                @if (guideY()) {
+                  <span class="guide horizontal"></span>
+                }
+                @if (layer(); as l) {
+                  <div
+                    class="selection"
+                    [style.left.%]="l.x"
+                    [style.top.%]="l.y"
+                    [style.width.%]="l.width"
+                    [style.transform]="'translate(-50%, -50%) rotate(' + l.angle + 'deg)'"
+                  >
+                    <img [src]="image(l)" alt="" draggable="false" />
+                    @for (c of ['nw', 'ne', 'sw', 'se']; track c) {
+                      <span
+                        class="handle"
+                        [class]="'handle ' + c"
+                        [attr.title]="'Resize ' + items[l.kind].name"
+                        (pointerdown)="pointerStart($event, l.id, 'size')"
+                      ></span>
+                    }
+                    @if (!upright(l.kind)) {
+                      <span
+                        class="rotation"
+                        title="Rotate object"
+                        (pointerdown)="pointerStart($event, l.id, 'rotate')"
+                      ></span>
+                    }
+                  </div>
+                } @else if (selected() === 'background' && scene().background.id !== 'blank') {
+                  <div class="background-frame">
+                    @for (c of ['nw', 'ne', 'sw', 'se']; track c) {
+                      <span
+                        [class]="'handle ' + c"
+                        title="Scale background photo"
+                        (pointerdown)="pointerStart($event, 'background', 'size')"
+                      ></span>
+                    }
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        </div>
+        <div class="canvas-tools" aria-label="Canvas tools">
+          <cx-button-group
+            ariaLabel="Canvas view"
+            [availableValues]="views"
+            [value]="original() ? 'original' : 'design'"
+            (valueChange)="view($event)"
+          />
+          <span class="tool-divider" aria-hidden="true"></span>
+          <cx-button
+            text="Undo"
+            icon="back"
+            size="small"
+            [transparent]="true"
+            [disabled]="!undoStack().length"
+            (pressed)="history(true)"
+          />
+          <cx-button
+            text="Redo"
+            icon="arrow-right"
+            size="small"
+            [transparent]="true"
+            [disabled]="!redoStack().length"
+            (pressed)="history(false)"
+          />
+        </div>
+      </section>
+      <aside aria-label="Design tools">
+        <div class="panel-tabs">
+          <cx-button-group
+            ariaLabel="Asset library"
+            [fill]="true"
+            [availableValues]="tabs"
+            [value]="library()"
+            (valueChange)="library.set($event === 'gardens' ? 'gardens' : 'objects')"
+          />
+        </div>
+        <div class="panel-content">
+          @if (library() === 'gardens') {
+            <section>
+              <h2>Backgrounds</h2>
+              <div class="backgrounds">
+                @for (g of gardens; track g.id) {
+                  <button
+                    class="tile"
+                    [class.current]="scene().background.id === g.id"
+                    draggable="true"
+                    (dragstart)="dragAsset($event, g.id)"
+                    [attr.aria-label]="'Use ' + g.name + ' background'"
+                    (click)="chooseBackground(g.id)"
+                  >
+                    <img [src]="g.src" alt="" draggable="false" /><span>{{ g.name }}</span>
+                  </button>
+                }
+              </div>
+              <div class="small-actions">
+                <cx-button
+                  text="Upload photo"
+                  icon="upload"
+                  size="small"
+                  [transparent]="true"
+                  (pressed)="file.click()"
+                />
+                <cx-button
+                  text="Remove background"
+                  [disabled]="scene().background.id === 'blank'"
+                  size="small"
+                  [transparent]="true"
+                  (pressed)="chooseBackground('blank')"
+                />
+              </div>
+            </section>
+          } @else {
+            <section>
+              <h2>Objects</h2>
+              <p class="hint">Drag onto the canvas or click to add.</p>
+              <div class="assets">
+                @for (k of kinds; track k) {
+                  <button
+                    class="tile asset"
+                    draggable="true"
+                    (dragstart)="dragAsset($event, k)"
+                    [attr.aria-label]="'Add ' + items[k].name"
+                    (click)="add(k)"
+                  >
+                    <img [src]="items[k].src" alt="" draggable="false" /><span>{{
+                      items[k].name
+                    }}</span>
+                  </button>
+                }
+              </div>
+            </section>
+          }
+          @if (layer(); as l) {
+            <section>
+              <div class="selected-summary">
+                <img [src]="image(l)" alt="" />
+                <h2>{{ label(l) }}</h2>
+                @if (l.kind !== 'pool') {
+                  <cx-button
+                    text="Duplicate"
+                    size="small"
+                    [transparent]="true"
+                    (pressed)="duplicate()"
+                  />
+                }
+              </div>
+              <div class="numeric">
+                <cx-number-field
+                  label="Scale"
+                  appendText="%"
+                  [value]="scale(l)"
+                  [min]="minScale(l)"
+                  [max]="14000 / items[l.kind].width"
+                  [clearable]="false"
+                  (valueChange)="resize($event)"
+                />
+                @if (!upright(l.kind)) {
+                  <cx-number-field
+                    label="Rotation"
+                    appendText="°"
+                    [min]="-180"
+                    [max]="180"
+                    [value]="l.angle"
+                    [clearable]="false"
+                    (valueChange)="$event !== undefined && updateLayer({ angle: $event })"
+                  />
+                }
+              </div>
+              @if (upright(l.kind)) {
+                <p class="hint">Viewpoint</p>
+                <cx-button-group
+                  ariaLabel="Viewpoint"
+                  [availableValues]="viewpoints"
+                  [value]="l.view ?? 'front'"
+                  (valueChange)="
+                    updateLayer({
+                      view: $event === 'left' ? 'left' : $event === 'right' ? 'right' : 'front',
+                      angle: 0,
+                    })
+                  "
+                />
+              } @else {
+                <p class="hint">Drag a corner to resize or the round handle to rotate.</p>
+              }
+            </section>
+            <section>
+              <h2>Arrange</h2>
+              <div class="small-actions">
+                <cx-button
+                  text="Forward"
+                  icon="arrow-up"
+                  size="small"
+                  [disabled]="scene().layers.at(-1)?.id === l.id"
+                  (pressed)="order(1)"
+                />
+                <cx-button
+                  text="Backward"
+                  icon="arrow-down"
+                  size="small"
+                  [disabled]="scene().layers[0]?.id === l.id"
+                  (pressed)="order(-1)"
+                />
+              </div>
+              <cx-button
+                text="Remove object"
+                icon="delete"
+                size="small"
+                [transparent]="true"
+                (pressed)="remove()"
+              />
+            </section>
+          } @else if (selected() === 'background') {
+            <section>
+              <h2>{{ name(scene().background) }}</h2>
+              @if (source(scene().background); as src) {
+                <img class="bg-preview" [src]="src" alt="" />
+                <cx-slider
+                  label="Photo scale"
+                  [value]="scene().background.zoom"
+                  [min]="100"
+                  [max]="300"
+                  [step]="1"
+                  [valueFormatter]="formatPercent"
+                  (valueChange)="zoom($event)"
+                />
+                <p class="hint">Enlarge the photo, then drag it to frame your garden.</p>
+                <cx-button
+                  text="Reset crop"
+                  size="small"
+                  [transparent]="true"
+                  [disabled]="
+                    scene().background.zoom === 100 &&
+                    scene().background.x === 50 &&
+                    scene().background.y === 50
+                  "
+                  (pressed)="resetCrop()"
+                />
+              }
+              <cx-button text="Choose background" size="small" (pressed)="library.set('gardens')" />
+            </section>
+          }
+          <section class="layers">
+            <h2>Layers</h2>
+            @for (l of layers(); track l.id) {
+              <button
+                class="layer-row"
+                [class.current]="selected() === l.id"
+                (click)="select(l.id)"
+              >
+                <img [src]="image(l)" alt="" /><span>{{ label(l) }}</span>
+              </button>
+            }
+            <button
+              class="layer-row"
+              [class.current]="selected() === 'background'"
+              (click)="select('background')"
+            >
+              @if (source(scene().background); as src) {
+                <img [src]="src" alt="" />
+              }
+              <span>Background</span>
+            </button>
+            <button
+              class="detail-link delete-design"
+              (click)="formError.set(''); dialog.set('delete')"
+            >
+              Delete design
+            </button>
+          </section>
+        </div>
+      </aside>
+      <footer>
+        <div class="estimate">
+          @if (hasPool()) {
+            @if (pack(); as p) {
+              <strong>From {{ money.format(p.price) }} SEK</strong
+              ><button class="detail-link" (click)="dialog.set('estimate')">
+                Estimate details
+              </button>
+            } @else if (catalogue.error()) {
+              <cx-button text="Retry estimate" (pressed)="catalogue.reload()" />
+            } @else {
+              <span>Loading estimate…</span>
+            }
+          } @else {
+            <span>Add a pool to see the estimate.</span>
+          }
+        </div>
+        <div class="saved">
+          <p role="status">
+            {{
+              cloud.status() ||
+                (saveError() ? 'Device storage unavailable' : 'Saved on this device')
+            }}
+          </p>
+          @if (cloud.retryable()) {
+            <button class="detail-link" (click)="cloud.changed(scene())">Retry saving</button>
+          }
+          @if (cloud.conflict()) {
+            <cx-button text="Reopen saved version" (pressed)="reopen()" />
+          }
+          <button class="detail-link" (click)="openSave()">Email my private edit link</button>
+        </div>
+        <div class="footer-actions">
+          <cx-button
+            text="Export image"
+            icon="download"
+            [loading]="busy()"
+            (pressed)="download()"
+          />
+          <cx-button
+            text="Request consultation"
+            mood="primary"
+            (pressed)="dialog.set('consultation')"
+          />
+        </div>
+      </footer>
+    </div>
+  }
+  @if (message() || saveError()) {
+    <div class="notice" role="status">
+      {{ message() || 'This browser couldn’t save your changes. Export an image to keep a copy.' }}
+      <cx-button
+        size="small"
+        text="Close"
+        [transparent]="true"
+        (pressed)="message.set(''); saveError.set(false)"
+      />
+    </div>
+  }
+  <cx-dialog
+    variant="info"
+    [dismissible]="true"
+    heading="Estimate details"
+    primaryText="Done"
+    [open]="dialog() === 'estimate'"
+    (dismiss)="dialog.set(null)"
+    (primary)="dialog.set(null)"
+  >
+    <div body class="breakdown">
+      @if (pack(); as p) {
+        <strong>Pool installation · From {{ money.format(p.price) }} SEK</strong>
+      }
+      <p>
+        Includes the pool, biological filtration, decorative stone, aquatic planting and
+        installation in accessible ground.
+      </p>
+      <p>VAT and shipping are excluded. Site-specific work is assessed during consultation.</p>
+      @if (extras().length) {
+        <p>Quoted separately · {{ extras().join(', ') }}</p>
+      }
+    </div>
+  </cx-dialog>
+  @if (dialog() === 'save') {
+    <cx-dialog
+      variant="confirm"
+      [open]="true"
+      [heading]="
+        mailSent()
+          ? mail()
+            ? 'Local email preview'
+            : 'Check your inbox'
+          : 'Keep editing on another device'
+      "
+      [primaryText]="mailSent() ? 'Done' : 'Email my link'"
+      secondaryText="Cancel"
+      [dismissible]="!busy()"
+      [primaryLoading]="busy()"
+      [closeOnPrimary]="false"
+      (dismiss)="!busy() && dialog.set(null)"
+      (secondary)="!busy() && dialog.set(null)"
+      (primary)="mailSent() ? dialog.set(null) : sendLink()"
+    >
+      <div body class="breakdown">
+        @if (mailSent()) {
+          @if (mail(); as m) {
+            <p>To {{ m.recipient }}</p>
+            <strong>{{ m.subject }}</strong>
+            <p>{{ m.message }}</p>
+            <a [href]="m.link">Open your private design</a
+            ><small>Local preview only · No email sent.</small>
+          } @else {
+            <p>Your private edit link has been queued for {{ email() }}.</p>
+          }
+        } @else {
+          <p>
+            Anyone with this private link can edit your garden. It expires three years after you
+            last open or edit the design.
+          </p>
+          <label
+            >Email<input
+              class="studio-email"
+              type="email"
+              autocomplete="email"
+              [value]="email()"
+              (input)="email.set($any($event.target).value)"
+          /></label>
+        }
+        @if (formError()) {
+          <p role="alert">{{ formError() }}</p>
+        }
+      </div>
+    </cx-dialog>
+  }
+  @if (dialog() === 'delete') {
+    <cx-dialog
+      variant="confirm"
+      [open]="true"
+      heading="Delete this design?"
+      primaryText="Delete design"
+      secondaryText="Keep editing"
+      [closeOnPrimary]="false"
+      [primaryLoading]="busy()"
+      [dismissible]="!busy()"
+      (primary)="erase()"
+      (dismiss)="!busy() && dialog.set(null)"
+      (secondary)="!busy() && dialog.set(null)"
+    >
+      <div body>
+        <p>
+          This removes your editable garden and disables its private link. Previously submitted
+          consultation requests stay with the team.
+        </p>
+        @if (formError()) {
+          <p role="alert">{{ formError() }}</p>
+        }
+      </div>
+    </cx-dialog>
+  }
+  @if (dialog() === 'consultation') {
+    <fp-studio-consultation
+      [scene]="scene()"
+      [price]="hasPool() ? pack()?.price : undefined"
+      (closed)="dialog.set(null)"
+    />
+  }
+</main>
