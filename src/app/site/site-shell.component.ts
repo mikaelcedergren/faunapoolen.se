@@ -15,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import {
   CX_THEMES,
+  CxCookieNoticeComponent,
   CxButtonComponent,
   CxLanguageSelectorComponent,
   CxMastheadComponent,
@@ -24,7 +25,6 @@ import {
 import { FAUNAPOOLEN_CONTACT } from './content/faunapoolen-contact';
 import { FAUNAPOOLEN_COPY, FaunapoolenPage } from './content/faunapoolen-content';
 import { SITE_UI } from './content/site-ui';
-import { CookieNoticeComponent } from './cookie-notice.component';
 import { LANGUAGE_NAMES, SUPPORTED_LANGUAGES } from './language';
 import { ContactInvitationComponent } from './sections/contact-invitation.component';
 import { SiteMeasurement } from './site-measurement';
@@ -38,7 +38,7 @@ import { SitePage } from './site-page';
     CxButtonComponent,
     CxLanguageSelectorComponent,
     CxStackComponent,
-    CookieNoticeComponent,
+    CxCookieNoticeComponent,
     ContactInvitationComponent,
   ],
   templateUrl: './site-shell.component.html',
@@ -133,7 +133,7 @@ export class SiteShellComponent extends SitePage implements OnInit {
   private readonly router = inject(Router);
   protected readonly measurement = inject(SiteMeasurement);
   protected readonly marketing = inject(SiteMarketing);
-  private readonly cookieNotice = viewChild(CookieNoticeComponent);
+  private readonly cookieNotice = viewChild(CxCookieNoticeComponent);
 
   openCookieSettings(event: Event): void {
     this.cookieNotice()?.openSettings(event);

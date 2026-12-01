@@ -293,7 +293,13 @@
         <a [href]="path + '#intro'">Back to top ↑</a>
       </cx-inline>
       @if (measurement.available() || marketing.available()) {
-        <fp-cookie-notice [detailsHref]="path + '#conversation'" />
+        <cx-cookie-notice
+          [purposes]="measurement.purposes()"
+          policy="opt-in"
+          policyHref="/en/cookies/"
+          statisticsProvider="Google Analytics"
+          (consentChange)="measurement.applyConsent($event)"
+        />
       }
     </div>
   </footer>

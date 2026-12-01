@@ -45,7 +45,6 @@ import { SiteShellComponent } from '../site-shell.component';
               }
               <li>{{ consentStorage }}</li>
               <li>{{ marketingCookies }}</li>
-              <li>{{ marketingStorage }}</li>
             </ul>
             <h2 class="fp-heading">{{ withdrawalTitle }}</h2>
             @if (measurement.available()) {
@@ -73,11 +72,10 @@ export class CookiesPage extends SitePage {
   protected readonly marketingDetails = $localize`:@@cookies.marketingDetails:If you allow marketing, the Meta Pixel records public page views and confirmed enquiries to measure and improve our advertising on Facebook and Instagram. Meta may also use this activity to personalise advertising.`;
   protected readonly marketingData = $localize`:@@cookies.marketingData:Meta receives browser and cookie identifiers, page and referring addresses, ad click information and technical data such as your IP address. We do not send enquiry field contents or enable advanced matching in our code. Tracking does not run in the private admin area.`;
   protected readonly marketingCookies = $localize`:@@cookies.marketingCookies:_fbp and _fbc: optional Meta cookies that identify your browser and ad clicks, normally lasting 90 days and renewed during use. Meta may also use its own cookies when your browser contacts its services.`;
-  protected readonly marketingStorage = $localize`:@@cookies.marketingStorage:fp-marketing-consent-v1: local storage that remembers your separate marketing choice until you change it or clear browser data. The saved choice is not sent to Meta.`;
   protected readonly marketingWithdrawal = $localize`:@@cookies.marketingWithdrawal:To stop Meta tracking, open cookie settings in the footer of any public page and choose Reject. This stops future events and removes this website's _fbp and _fbc cookies. It cannot remove information already sent or cookies on Meta's own domains.`;
   protected readonly storageTitle = $localize`:@@cookies.storageTitle:What is stored and for how long`;
   protected readonly analyticsCookies = $localize`:@@cookies.analyticsCookies:_ga and _ga_E1BFSP43WZ: optional first-party cookies used by Google Analytics to distinguish browsers and sessions. They are configured to expire after 180 days, renewed during use. Statistics are shared with Google.`;
-  protected readonly consentStorage = $localize`:@@cookies.consentStorage:fp-analytics-consent-v1: local storage containing only your allow or reject choice. It remains until you change it or clear this website's browser data. It is not sent to Google.`;
+  protected readonly consentStorage = $localize`:@@cookies.consentStorage:cx-cookie-preferences-v1: local storage containing only your allow or reject choice. It remains until you change it or clear this website's browser data. It is not sent to Google.`;
   protected readonly visitStorage = $localize`:@@cookies.visitStorage:fp-analytics-visit: optional session storage for your landing page and broad source category. Used only after acceptance, removed when you reject statistics or end the browser session.`;
   protected readonly withdrawalTitle = $localize`:@@cookies.withdrawalTitle:Changing your choice`;
   protected readonly withdrawal = $localize`:@@cookies.withdrawal:Open cookie settings in the footer of any public page. Deselect statistics and choose Accept to stop future analytics events and remove this website's Google Analytics cookies and visit context. This does not undo statistics already sent. You can also clear saved choices through your browser.`;

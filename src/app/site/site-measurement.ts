@@ -1,6 +1,11 @@
 import { FAUNAPOOLEN_SERVICES } from './content/faunapoolen-editorial';
+import {
+  cxImportCookiePreferences,
+  type CxCookieChoice,
+  type CxCookiePurposes,
+} from '@mikaelcedergren/cx-framework';
 import { DOCUMENT } from '@angular/common';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { PUBLIC_CANONICAL_PATHS, FOOTBALL_LANDING_PATHS } from '../../../server/src/public-routes';
 import { SiteMarketing } from './site-marketing';
 
@@ -22,7 +27,6 @@ type MeasurementWindow = Window & {
   gtag?: (...args: unknown[]) => void;
   'ga-disable-G-E1BFSP43WZ'?: boolean;
 };
-const KEY = 'fp-analytics-consent-v1';
 // Existing public GA4 property. Advertising tags are intentionally not activated by analytics consent.
 const PROPERTY = 'G-E1BFSP43WZ';
 // Account-side collection restrictions were rechecked on 6 November 2026.
@@ -61,6 +65,10 @@ export class SiteMeasurement {
   private readonly document = inject(DOCUMENT);
   readonly preference = signal<Preference>('unset');
   readonly available = signal(false);
+  readonly purposes = computed<CxCookiePurposes>(() => {
+    if (this.available()) return this.marketing.available() ? 'both' : 'statistics';
+    return this.marketing.available() ? 'marketing' : 'essential';
+  });
   private initialized = false;
   private configured = false;
   private readonly once = new Set<string>();
@@ -76,27 +84,31 @@ export class SiteMeasurement {
       ['localhost', '127.0.0.1', '[::1]'].includes(hostname) ||
         (GOOGLE_COLLECTION_REVIEWED && hostname === 'faunapoolen.se'),
     );
-    if (!this.available()) return;
     try {
-      const stored = this.document.defaultView.localStorage.getItem(KEY);
-      if (stored === 'allowed' || stored === 'denied') this.preference.set(stored);
+      const storage = this.document.defaultView.localStorage;
+      const previous = (key: string) => {
+        const value = storage.getItem(key);
+        return value === 'allowed' ? true : value === 'denied' ? false : undefined;
+      };
+      const statistics = previous('fp-analytics-consent-v1');
+      const marketing = previous('fp-marketing-consent-v1');
+      if (statistics !== undefined || marketing !== undefined) {
+        cxImportCookiePreferences(storage, { statistics, marketing });
+        storage.removeItem('fp-analytics-consent-v1');
+        storage.removeItem('fp-marketing-consent-v1');
+      }
     } catch {
-      /* Measurement remains optional when storage is unavailable. */
+      /* Optional tracking stays off when preferences cannot be read. */
     }
-    if (this.preference() === 'allowed') this.enable();
   }
 
-  choose(value: 'allowed' | 'denied'): void {
-    // Reject all also revokes a saved statistics choice while its transport is disabled.
-    if (!this.available() && value === 'allowed') return;
+  applyConsent(choice: CxCookieChoice): void {
+    this.marketing.choose(choice.marketing ? 'allowed' : 'denied');
+    const value = choice.statistics ? 'allowed' : 'denied';
+    if (!this.available() || value === this.preference()) return;
     this.preference.set(value);
     const browser = this.document.defaultView as MeasurementWindow | null;
     if (!browser) return;
-    try {
-      browser.localStorage.setItem(KEY, value);
-    } catch {
-      /* Choice still applies to this page. */
-    }
     if (value === 'allowed') {
       this.enable();
       this.track('page_view');

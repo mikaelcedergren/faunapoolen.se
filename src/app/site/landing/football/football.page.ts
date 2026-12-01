@@ -8,6 +8,7 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
+  CxCookieNoticeComponent,
   CxButtonComponent,
   CxGridComponent,
   CxHeroComponent,
@@ -16,7 +17,6 @@ import {
   CxStackComponent,
   CX_THEMES,
 } from '@mikaelcedergren/cx-framework';
-import { CookieNoticeComponent } from '../../cookie-notice.component';
 import { CertificationStripComponent } from '../../sections/certification-strip.component';
 import { DirectContactComponent } from '../../sections/direct-contact.component';
 import { EnquiryFormComponent } from '../../sections/enquiry-form.component';
@@ -35,7 +35,7 @@ import imageAssets from './football-images.json';
     CxInlineComponent,
     CxMastheadComponent,
     CxStackComponent,
-    CookieNoticeComponent,
+    CxCookieNoticeComponent,
     CertificationStripComponent,
     DirectContactComponent,
     EnquiryFormComponent,

@@ -5,7 +5,6 @@ import { NavigationStart, Router } from '@angular/router';
 import { PUBLIC_CANONICAL_PATHS, FOOTBALL_LANDING_PATHS } from '../../../server/src/public-routes';
 import { MetaPixel, type MetaEvent } from './meta-pixel';
 
-const KEY = 'fp-marketing-consent-v1';
 const paths = new Set([...PUBLIC_CANONICAL_PATHS, ...FOOTBALL_LANDING_PATHS]);
 
 @Injectable({ providedIn: 'root' })
@@ -37,28 +36,11 @@ export class SiteMarketing {
       browser.location.origin === 'https://faunapoolen.se' ||
         ['localhost', '127.0.0.1', '[::1]'].includes(browser.location.hostname),
     );
-    if (!this.available()) return;
-    try {
-      const value = browser.localStorage.getItem(KEY);
-      if (value === 'allowed' || value === 'denied') this.preference.set(value);
-    } catch {
-      /* Without storage, consent applies only to this document. */
-    }
-    browser.addEventListener('storage', (event) => {
-      if (event.key !== KEY && event.key !== null) return;
-      // Another tab may withdraw consent; it never silently grants this tab permission.
-      if (event.newValue !== 'allowed') this.choose('denied');
-    });
   }
 
   choose(value: 'allowed' | 'denied'): void {
     if (!this.available()) return;
     this.preference.set(value);
-    try {
-      this.document.defaultView?.localStorage.setItem(KEY, value);
-    } catch {
-      /* Optional storage. */
-    }
     if (value === 'allowed') this.track('PageView');
     else {
       this.lastPage = '';

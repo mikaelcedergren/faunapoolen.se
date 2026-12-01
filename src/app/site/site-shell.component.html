@@ -83,7 +83,13 @@
       </div>
       <div class="fp-footer-utilities">
         @if (measurement.available() || marketing.available()) {
-          <fp-cookie-notice [detailsHref]="routeFor('cookies')" />
+          <cx-cookie-notice
+            [purposes]="measurement.purposes()"
+            policy="opt-in"
+            [policyHref]="routeFor('cookies')"
+            statisticsProvider="Google Analytics"
+            (consentChange)="measurement.applyConsent($event)"
+          />
         }
         <cx-language-selector
           [languages]="languageOptions"
