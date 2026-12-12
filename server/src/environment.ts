@@ -132,7 +132,11 @@ export function loadFaunapoolenEnvironment(
   const generationEnabled = binaryEnvironmentSwitch(
     environment,
     'CAMPAIGN_GENERATION_ENABLED',
-    execution.dataMode === 'shared' ? undefined : environment['OPENAI_API_KEY'] !== undefined,
+    role === 'web' && environment['AQUAHUB_PRODUCTION_TOKEN'] !== undefined
+      ? false
+      : execution.dataMode === 'shared'
+        ? undefined
+        : environment['OPENAI_API_KEY'] !== undefined,
   );
 
   const base = {
@@ -169,28 +173,34 @@ export function loadFaunapoolenEnvironment(
   // Validation owns no operator credential: fresh unreachable values keep the real auth stack
   // composable without turning development defaults into a release-validation bypass.
   const localCredentials = !isProduction && execution.dataMode === 'isolated';
-  const adminUsername = releaseValidation
-    ? randomBase64UrlIdentifier(32)
-    : exactSecret(environment, 'ADMIN_USERNAME', localCredentials ? 'dev' : undefined);
+  const publicOnly =
+    environment['AQUAHUB_PRODUCTION_TOKEN'] !== undefined ||
+    environment['AQUAHUB_DEVELOPMENT_TOKEN'] !== undefined;
+  const adminUsername =
+    releaseValidation || publicOnly
+      ? randomBase64UrlIdentifier(32)
+      : exactSecret(environment, 'ADMIN_USERNAME', localCredentials ? 'dev' : undefined);
   if (adminUsername.length > 256) {
     throw new Error('ADMIN_USERNAME must contain at most 256 characters.');
   }
-  const adminPassword = releaseValidation
-    ? randomBase64UrlIdentifier(32)
-    : exactSecret(environment, 'ADMIN_PASSWORD', localCredentials ? 'dev' : undefined);
+  const adminPassword =
+    releaseValidation || publicOnly
+      ? randomBase64UrlIdentifier(32)
+      : exactSecret(environment, 'ADMIN_PASSWORD', localCredentials ? 'dev' : undefined);
   const usesLocalPassword = localCredentials && environment['ADMIN_PASSWORD'] === undefined;
   if ((!usesLocalPassword && adminPassword.length < 16) || adminPassword.length > 256) {
     throw new Error('ADMIN_PASSWORD must contain between 16 and 256 characters.');
   }
-  const sessionSecret = releaseValidation
-    ? randomBase64UrlIdentifier(32)
-    : exactSecret(
-        environment,
-        'SESSION_SECRET',
-        execution.dataMode === 'shared'
-          ? undefined
-          : 'faunapoolen-local-development-session-secret',
-      );
+  const sessionSecret =
+    releaseValidation || publicOnly
+      ? randomBase64UrlIdentifier(32)
+      : exactSecret(
+          environment,
+          'SESSION_SECRET',
+          execution.dataMode === 'shared'
+            ? undefined
+            : 'faunapoolen-local-development-session-secret',
+        );
   if (sessionSecret.length < 32) {
     throw new Error('SESSION_SECRET must contain at least 32 characters.');
   }

@@ -12,9 +12,9 @@
     "visualSystem": "framework"
   },
   "capabilities": {
-    "authentication": "owner",
-    "persistentData": "structured-records",
-    "backgroundWork": "durable",
-    "externalEffects": ["ai"]
+    "authentication": "none",
+    "persistentData": "none",
+    "backgroundWork": "none",
+    "externalEffects": []
   }
 }

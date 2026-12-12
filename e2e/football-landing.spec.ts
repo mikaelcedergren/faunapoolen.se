@@ -25,11 +25,18 @@ for (const slug of FOOTBALL_LANDING_SLUGS) {
       path: `/tmp/faunapoolen-football-${slug}.png`,
       animations: 'disabled',
     });
-    const links = await page
-      .locator('a[href]')
-      .evaluateAll((items) => items.map((item) => item.getAttribute('href')!));
-    for (const href of links)
-      expect(href.startsWith(path + '#') || /^(tel:|mailto:)/.test(href)).toBe(true);
+    // The consent component also renders its policy link after rejection.
+    // Keep every campaign link on this page and constrain that exception to the notice itself.
+    const links = await page.locator('a[href]').evaluateAll((items) =>
+      items.map((item) => ({
+        href: item.getAttribute('href')!,
+        notice: !!item.closest('cx-cookie-notice'),
+      })),
+    );
+    for (const { href, notice } of links) {
+      if (notice) expect(href).toBe('/en/cookies/');
+      else expect(href.startsWith(path + '#') || /^(tel:|mailto:)/.test(href), href).toBe(true);
+    }
     for (const image of await page.locator('img').all()) {
       if (!(await image.isVisible())) continue;
       await image.scrollIntoViewIfNeeded();

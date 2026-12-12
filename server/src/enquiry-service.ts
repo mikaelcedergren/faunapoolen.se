@@ -142,7 +142,7 @@ function legacyFields(input: EnquiryInput): EnquiryField[] {
     })
     .filter((field) => field.value !== '');
 }
-function submission(value: unknown): Required<EnquirySubmission> {
+export function submission(value: unknown): Required<EnquirySubmission> {
   if (value && typeof value === 'object' && 'formVersion' in value) {
     const source = value as Record<string, unknown>;
     const r = object(source, [

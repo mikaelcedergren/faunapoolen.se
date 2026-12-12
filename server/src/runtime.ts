@@ -1,3 +1,4 @@
+import { siteConnection } from './aquahub.js';
 import { createSocialService } from './social-service.js';
 import { createSocialAi } from './social-ai.js';
 import type { Server } from 'node:http';
@@ -17,7 +18,7 @@ import {
 } from '@mikaelcedergren/cx-framework/server/shutdown';
 import { assertBrowserServingForStartup } from '@mikaelcedergren/cx-framework/server/static-files';
 
-import { createFaunapoolenApplication } from './app.js';
+import { createFaunapoolenApplication, publicApplication } from './app.js';
 import { createOwnerAuthService } from './auth-service.js';
 import {
   createFaunapoolenPersistence,
@@ -43,7 +44,7 @@ const HTTP_SHUTDOWN_TIMEOUT_MS = 10_000;
 export interface FaunapoolenRuntime {
   readonly environment: FaunapoolenEnvironment;
   readonly identity: ServerReleaseIdentity | undefined;
-  readonly persistence: FaunapoolenPersistence;
+  readonly persistence?: FaunapoolenPersistence;
   readonly server: Server;
   readonly shutdown: GracefulShutdown;
 }
@@ -79,6 +80,24 @@ export async function startFaunapoolenServer({
     environment: sourceEnvironment,
   });
 
+  const hub = siteConnection(sourceEnvironment, environment.execution.executionScope);
+  if (hub) {
+    const app = publicApplication(environment, identity, configuredBrowserServing, hub);
+    const server = await listenHttpApplication(app, {
+      host: environment.host,
+      port: environment.port,
+    });
+    const shutdown = createGracefulShutdown({ server, timeoutMs: HTTP_SHUTDOWN_TIMEOUT_MS });
+    bindShutdownSignals({
+      signals: process,
+      shutdown,
+      onError: () => {
+        process.exitCode = 1;
+      },
+    });
+    log.emit({ event: 'process.ready', level: 'info', category: 'operation', outcome: 'success' });
+    return Object.freeze({ environment, identity, server, shutdown });
+  }
   const persistence = createFaunapoolenPersistence({
     executionScope: environment.execution.executionScope,
     databasePath: environment.databasePath,

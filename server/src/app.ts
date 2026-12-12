@@ -1,3 +1,5 @@
+import type { SiteClient } from './aquahub.js';
+import { submission } from './enquiry-service.js';
 import type { SocialService } from './social-service.js';
 import type { SocialAi } from './social-ai.js';
 import { mountSocialRoutes } from './social-routes.js';
@@ -84,24 +86,12 @@ export function createFaunapoolenApplication({
   identity,
   logger = log,
 }: FaunapoolenApplicationOptions): express.Express {
-  const app = express();
-  hardenApplication(app);
-  app.disable('etag');
-  app.use(securityHeaders({ frameOptions: 'SAMEORIGIN' }));
-  app.use(
-    requestIdMiddleware(environment.isProduction ? { trustedProxyAddress: '127.0.0.1' } : {}),
-  );
-  app.use(noindexHeader(PRIVATE_NOINDEX_PATHS));
-  app.use(compression());
-
-  app.get(
-    '/healthz',
-    healthMiddleware(FAUNAPOOLEN_PRODUCT_ID, environment.port, () => databaseReadiness.isReady()),
-  );
-  if (identity) app.get(SERVER_IDENTITY_PATH, serverReleaseIdentityMiddleware(identity));
-
+  const app = baseApp(environment, identity, () => databaseReadiness.isReady());
   const originGuard = createOriginGuard({ allowedOrigins: environment.mutationOrigins });
   const jsonBody = express.json({ limit: ADMIN_REQUEST_BODY_LIMIT, strict: true });
+  app.use('/api/enquiries', (req, res, next) =>
+    req.get('X-Form-Test-Code') !== undefined ? res.sendStatus(400) : next(),
+  );
   app.use(ADMIN_API_PATH, noStoreHeader());
   app.get('/api/packages', noStoreHeader(), (_request, response) => {
     response.json(packageService.read());
@@ -525,4 +515,107 @@ function campaignNotFound(): HttpError {
 
 function invalidRequest(message: string): HttpError {
   return new HttpError({ code: 'invalid_request', message, status: 400 });
+}
+
+function baseApp(
+  environment: FaunapoolenEnvironment,
+  identity: ServerReleaseIdentity | undefined,
+  ready: () => boolean,
+) {
+  const app = express();
+  hardenApplication(app);
+  app.disable('etag');
+  app.use(securityHeaders({ frameOptions: 'SAMEORIGIN' }));
+  app.use(
+    requestIdMiddleware(environment.isProduction ? { trustedProxyAddress: '127.0.0.1' } : {}),
+  );
+  app.use(noindexHeader(PRIVATE_NOINDEX_PATHS));
+  app.use(compression());
+
+  app.get('/healthz', healthMiddleware(FAUNAPOOLEN_PRODUCT_ID, environment.port, ready));
+  if (identity) app.get(SERVER_IDENTITY_PATH, serverReleaseIdentityMiddleware(identity));
+
+  return app;
+}
+export function publicApplication(
+  environment: FaunapoolenEnvironment,
+  identity: ServerReleaseIdentity | undefined,
+  browser: BrowserServing,
+  hub: SiteClient,
+) {
+  const app = baseApp(environment, identity, () => true);
+  const prefix = 'platforms/faunapoolen';
+  hub.mount(app, {
+    '': prefix + '/campaigns',
+    campaigns: prefix + '/campaigns',
+    customers: prefix + '/customers',
+    packages: prefix,
+    'social-posts': prefix + '/social',
+    enquiries: 'enquiries?site=faunapoolen',
+  });
+  const origin = createOriginGuard({
+    allowedOrigins: environment.mutationOrigins,
+    allowMissingOrigin: false,
+  });
+  app.get('/api/packages', async (req, res) => {
+    const after = req.query['after'];
+    if (after !== undefined && (typeof after !== 'string' || !/^\d{1,15}$/.test(after)))
+      return res.sendStatus(400);
+    const response = await hub.request(
+      '/packages' + (after === undefined ? '' : '?after=' + after),
+    );
+    if (response.status === 204) return res.status(204).end();
+    const data = (await response.json()) as { revision: number; packages: unknown[] };
+    if (
+      !Number.isSafeInteger(data.revision) ||
+      !Array.isArray(data.packages) ||
+      data.packages.length !== 3
+    )
+      return res.sendStatus(503);
+    res.set('X-Price-Feed', 'wait-v1');
+    return res.json(data);
+  });
+  app.post(
+    '/api/enquiries',
+    origin,
+    express.json({ limit: ADMIN_REQUEST_BODY_LIMIT, inflate: false }),
+    async (req, res) => {
+      if (req.get('X-Form-Test-Code') !== undefined) return res.sendStatus(400);
+      const input = submission(req.body);
+      const receipt = await hub.json<{ id: string }>('/enquiries', req.body);
+      if (receipt.id !== input.requestId) return res.sendStatus(503);
+      return res.status(201).json({ id: receipt.id });
+    },
+  );
+  app.post(
+    '/api/enquiries/test',
+    origin,
+    express.json({ limit: ADMIN_REQUEST_BODY_LIMIT, inflate: false }),
+    async (req, res) => {
+      const input = submission(req.body);
+      const reference = await hub.submitTest(req.get('X-Form-Test-Code') ?? '', req.body);
+      return res.status(202).json({ id: input.requestId, reference, test: true });
+    },
+  );
+  // Design Studio is still a private preview. Keep the published site at its existing exposure.
+  if (environment.isProduction) app.use('/design', (_req, res) => res.sendStatus(404));
+  else
+    app.post(
+      '/api/studio/:action',
+      origin,
+      express.json({ limit: '2400kb', inflate: false }),
+      async (req, res) => {
+        if (!['open', 'delete', 'update', 'consultation', 'save'].includes(req.params.action))
+          return res.sendStatus(404);
+        return res.json(
+          await hub.json('/studio/' + req.params.action, req.body, {
+            'X-Design-Authorization': req.get('authorization') ?? '',
+          }),
+        );
+      },
+    );
+  app.use('/api', apiNotFoundMiddleware());
+  mountFaunapoolenBrowser(app, environment, browser);
+  app.use(jsonErrorMiddleware({ logger: log }));
+  return app;
 }

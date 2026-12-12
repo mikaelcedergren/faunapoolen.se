@@ -14,6 +14,8 @@ export type FaunapoolenProcessRole = 'web' | 'worker';
 const ROLE_FILES = Object.freeze({
   web: Object.freeze({
     allowedKeys: new Set([
+      'AQUAHUB_PRODUCTION_TOKEN',
+      'AQUAHUB_DEVELOPMENT_TOKEN',
       'ADMIN_PASSWORD',
       'ADMIN_USERNAME',
       'CAMPAIGN_GENERATION_ENABLED',
@@ -26,7 +28,13 @@ const ROLE_FILES = Object.freeze({
       'ENQUIRY_EMAIL_ENABLED',
     ] as const,
     name: '.env.web' as const,
-    privateKeys: ['ADMIN_PASSWORD', 'ADMIN_USERNAME', 'SESSION_SECRET'] as const,
+    privateKeys: [
+      'AQUAHUB_PRODUCTION_TOKEN',
+      'AQUAHUB_DEVELOPMENT_TOKEN',
+      'ADMIN_PASSWORD',
+      'ADMIN_USERNAME',
+      'SESSION_SECRET',
+    ] as const,
   }),
   worker: Object.freeze({
     allowedKeys: new Set([

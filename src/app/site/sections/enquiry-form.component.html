@@ -9,15 +9,34 @@
     method="post"
     novalidate
     (input)="
-      measurement.track(
-        'enquiry_start',
-        campaign ? {} : { packageId: packageId(), service: serviceId() }
-      )
+      !formTest &&
+        measurement.track(
+          'enquiry_start',
+          campaign ? {} : { packageId: packageId(), service: serviceId() }
+        )
     "
     (submit)="$event.preventDefault(); submitProject()"
   >
     <cx-stack gap="xl">
-      @if (submitted()) {
+      @if (formTest) {
+        <cx-alert mood="warning" heading="AquaHub form test"
+          >Use synthetic details only. This goes to the test mailbox. Close the tab to
+          exit.</cx-alert
+        >
+        @if (!submitted()) {
+          <cx-text-field
+            label="Single-use code from AquaHub"
+            [value]="launch()"
+            (valueChange)="launch.set($event)"
+          />
+        }
+      }
+      @if (formTest && submitted()) {
+        <cx-alert
+          mood="success"
+          heading="Test queued. Check the test mailbox and confirm in AquaHub."
+        />
+      } @else if (submitted()) {
         <cx-alert [heading]="receivedTitle" mood="success">{{
           campaign
             ? 'Thank you. We’ll get in touch to discuss your club’s plans and arrange a discovery call.'

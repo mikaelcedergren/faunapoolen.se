@@ -232,11 +232,17 @@ test('runtime proves browser availability before opening campaign storage or bin
   const startup = source.indexOf('export async function startFaunapoolenServer');
   const browserAssertion = source.indexOf('assertBrowserServingForStartup({', startup);
   const persistenceOpen = source.indexOf('createFaunapoolenPersistence({', startup);
-  const listener = source.indexOf('await listenHttpApplication(', startup);
+  const publicApp = source.indexOf('publicApplication(', startup);
+  const publicListener = source.indexOf('await listenHttpApplication(', startup);
+  const publicReturn = source.indexOf('return Object.freeze(', publicListener);
+  const listener = source.indexOf('await listenHttpApplication(', persistenceOpen);
 
   assert.ok(startup >= 0);
   assert.ok(browserAssertion > startup);
-  assert.ok(persistenceOpen > browserAssertion);
+  assert.ok(publicApp > browserAssertion);
+  assert.ok(publicListener > publicApp);
+  assert.ok(publicReturn > publicListener);
+  assert.ok(persistenceOpen > publicReturn);
   assert.ok(listener > persistenceOpen);
 
   const browserSource = fs.readFileSync(new URL('./browser-serving.ts', import.meta.url), 'utf8');

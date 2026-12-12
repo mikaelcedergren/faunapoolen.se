@@ -19,10 +19,10 @@ const MANIFEST: ProductManifest = {
     visualSystem: 'framework',
   },
   capabilities: {
-    authentication: 'owner',
-    persistentData: 'structured-records',
-    backgroundWork: 'durable',
-    externalEffects: ['ai'],
+    authentication: 'none',
+    persistentData: 'none',
+    backgroundWork: 'none',
+    externalEffects: [],
   },
 };
 
@@ -45,7 +45,7 @@ test('runtime contract rejects every capability drift', () => {
     },
     {
       ...MANIFEST,
-      capabilities: { ...MANIFEST.capabilities, backgroundWork: 'none' },
+      capabilities: { ...MANIFEST.capabilities, backgroundWork: 'durable' },
     },
     {
       ...MANIFEST,

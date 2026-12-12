@@ -49,6 +49,10 @@ import { SitePage } from '../site-page';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EnquiryFormComponent extends SitePage {
+  protected readonly formTest =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(location.search).get('aquahub-test') === '1';
+  protected readonly launch = signal('');
   protected readonly packageCatalogue = inject(PublicPackageCatalogue);
   protected readonly packageIds = PACKAGE_IDS;
   protected readonly services = FAUNAPOOLEN_SERVICES;
@@ -177,7 +181,7 @@ export class EnquiryFormComponent extends SitePage {
       this.emailError() ||
       (this.campaign ? !this.club().trim() : !this.contactLocation().trim())
     ) {
-      this.measurement.track('enquiry_error', { error: 'validation' });
+      if (!this.formTest) this.measurement.track('enquiry_error', { error: 'validation' });
       afterNextRender(
         () => {
           this.document.querySelector<HTMLElement>('#configurator [aria-invalid="true"]')?.focus();
@@ -256,11 +260,12 @@ export class EnquiryFormComponent extends SitePage {
     this.sending.set(true);
     this.deliveryError.set('');
     try {
-      const response = await sendEnquiry(input);
+      const response = await sendEnquiry(input, this.formTest ? this.launch().trim() : undefined);
       if (!response.ok) {
-        this.measurement.track('enquiry_error', {
-          error: response.status === 429 ? 'rate_limit' : 'unconfirmed',
-        });
+        if (!this.formTest)
+          this.measurement.track('enquiry_error', {
+            error: response.status === 429 ? 'rate_limit' : 'unconfirmed',
+          });
         // A gateway/server failure can happen after persistence; retry the same reference.
         if (response.status < 500) this.pendingRequest.set(undefined);
         this.deliveryError.set(
@@ -274,21 +279,23 @@ export class EnquiryFormComponent extends SitePage {
         );
         return;
       }
-      const receipt = (await response.json()) as { id?: string };
-      if (receipt.id !== input.requestId) throw new Error('Invalid enquiry receipt');
+      const receipt = (await response.json()) as { id?: string; test?: boolean };
+      if ((receipt.test === true) !== this.formTest || receipt.id !== input.requestId)
+        throw new Error('Invalid enquiry receipt');
       this.submitted.set(true);
-      this.measurement.track(
-        'generate_lead',
-        this.campaign
-          ? {}
-          : {
-              packageId: this.packageId(),
-              service: this.serviceId(),
-            },
-      );
+      if (!this.formTest)
+        this.measurement.track(
+          'generate_lead',
+          this.campaign
+            ? {}
+            : {
+                packageId: this.packageId(),
+                service: this.serviceId(),
+              },
+        );
       this.scrollToConfigurator();
     } catch {
-      this.measurement.track('enquiry_error', { error: 'unconfirmed' });
+      if (!this.formTest) this.measurement.track('enquiry_error', { error: 'unconfirmed' });
       this.deliveryError.set(this.unconfirmedMessage);
     } finally {
       this.sending.set(false);

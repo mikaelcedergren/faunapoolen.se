@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { loadPrivateEnvironmentFile } from '@mikaelcedergren/cx-framework/server/private-environment';
 import { spawn } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -79,18 +80,45 @@ export function prepareDevelopmentDataDirectory(root = process.cwd(), { owner = 
   return directory;
 }
 
+// A site using AquaHub has no local database or delivery worker. Even a partial
+// switch must leave the legacy worker stopped while web startup validates both keys.
+function usesAquaHub() {
+  const values = {};
+  loadPrivateEnvironmentFile({
+    file: resolve(process.cwd(), '.env.web'),
+    mode: 'required-authoritative',
+    environment: values,
+    allowedKeys: new Set([
+      'ADMIN_USERNAME',
+      'ADMIN_PASSWORD',
+      'SESSION_SECRET',
+      'CAMPAIGN_GENERATION_ENABLED',
+      'AQUAHUB_PRODUCTION_TOKEN',
+      'AQUAHUB_DEVELOPMENT_TOKEN',
+    ]),
+  });
+  return ['AQUAHUB_PRODUCTION_TOKEN', 'AQUAHUB_DEVELOPMENT_TOKEN'].some(
+    (name) => values[name] !== undefined || process.env[name] !== undefined,
+  );
+}
+
 export function startDevelopment({ owner = false } = {}) {
-  prepareDevelopmentDataDirectory(process.cwd(), { owner });
+  const hub = !owner && usesAquaHub();
+  if (!hub) prepareDevelopmentDataDirectory(process.cwd(), { owner });
   const environments = createDevelopmentEnvironments(process.env, { owner });
   const children = [
     spawn('server/node_modules/.bin/tsx', ['watch', 'server/src/index.ts'], {
       env: environments.server,
       stdio: 'inherit',
     }),
-    spawn('server/node_modules/.bin/tsx', ['watch', 'server/src/worker.ts'], {
-      env: environments.server,
-      stdio: 'inherit',
-    }),
+    ...(hub
+      ? []
+      : [
+          spawn('server/node_modules/.bin/tsx', ['watch', 'server/src/worker.ts'], {
+            env: environments.server,
+            stdio: 'inherit',
+          }),
+        ]),
     spawn(
       'node_modules/.bin/ng',
       [

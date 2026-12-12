@@ -48,7 +48,7 @@ test('compiled web composition listens locally, reports SQLite readiness, and cl
   });
 
   assert.equal(runtime.server.address() === null, false);
-  assert.equal(runtime.persistence.isReady(), true);
+  assert.equal(runtime.persistence?.isReady(), true);
   assert.deepEqual(shutdownListenerCounts(), {
     sigint: listenersBefore.sigint + 1,
     sigterm: listenersBefore.sigterm + 1,
@@ -92,7 +92,7 @@ test('compiled web composition listens locally, reports SQLite readiness, and cl
   assert.equal(accepted.status, 202);
 
   await runtime.shutdown.close('test');
-  assert.equal(runtime.persistence.isReady(), false);
+  assert.equal(runtime.persistence?.isReady(), false);
   assert.deepEqual(shutdownListenerCounts(), listenersBefore);
   await assert.rejects(
     fetch(`http://127.0.0.1:${String(port)}/healthz`, {
@@ -125,7 +125,7 @@ test('campaign worker owns no listener, starts without an external call, and dra
 
   assert.equal(runtime.claimsEnabled, true);
   assert.equal(runtime.worker.running, true);
-  assert.equal(runtime.persistence.isReady(), true);
+  assert.equal(runtime.persistence?.isReady(), true);
   assert.deepEqual(shutdownListenerCounts(), listenersBefore);
   assert.equal(signals.listenerCount('SIGINT'), 1);
   assert.equal(signals.listenerCount('SIGTERM'), 1);
@@ -137,7 +137,7 @@ test('campaign worker owns no listener, starts without an external call, and dra
 
   await runtime.shutdown.close('test');
   assert.equal(runtime.worker.running, false);
-  assert.equal(runtime.persistence.isReady(), false);
+  assert.equal(runtime.persistence?.isReady(), false);
   assert.deepEqual(shutdownListenerCounts(), listenersBefore);
   assert.equal(signals.listenerCount('SIGINT'), 0);
   assert.equal(signals.listenerCount('SIGTERM'), 0);
@@ -172,7 +172,7 @@ test('claim-disabled worker initializes and remains readiness-capable without a 
 
   await runtime.shutdown.close('test');
   assert.equal(runtime.worker.running, false);
-  assert.equal(runtime.persistence.isReady(), false);
+  assert.equal(runtime.persistence?.isReady(), false);
   assert.equal(signals.listenerCount('SIGINT'), 0);
   assert.equal(signals.listenerCount('SIGTERM'), 0);
 });
@@ -278,7 +278,7 @@ test('release-validation worker holds readiness until SIGTERM then exits through
     if (!runtime.shutdown.closing) await runtime.shutdown.close('test_cleanup');
   });
 
-  assert.equal(runtime.persistence.isReady(), true);
+  assert.equal(runtime.persistence?.isReady(), true);
   assert.equal(signals.listenerCount('SIGINT'), 1);
   assert.equal(signals.listenerCount('SIGTERM'), 1);
   assert.deepEqual(readiness, [
@@ -296,7 +296,7 @@ test('release-validation worker holds readiness until SIGTERM then exits through
   assert.equal(signals.emit('SIGTERM'), true);
   assert.equal(runtime.shutdown.closing, true);
   await runtime.shutdown.close('test_wait');
-  assert.equal(runtime.persistence.isReady(), false);
+  assert.equal(runtime.persistence?.isReady(), false);
   assert.equal(signals.listenerCount('SIGINT'), 0);
   assert.equal(signals.listenerCount('SIGTERM'), 0);
   assert.equal(releasedReferences, 1);

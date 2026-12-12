@@ -12,11 +12,10 @@ export function assertFaunapoolenProductManifest(manifest: ProductManifest): voi
     manifest.frontend.rendering === 'ssg' &&
     manifest.frontend.designSystem === 'cx-framework' &&
     manifest.frontend.visualSystem === 'framework' &&
-    manifest.capabilities.authentication === 'owner' &&
-    manifest.capabilities.persistentData === 'structured-records' &&
-    manifest.capabilities.backgroundWork === 'durable' &&
-    manifest.capabilities.externalEffects.length === 1 &&
-    manifest.capabilities.externalEffects[0] === 'ai';
+    manifest.capabilities.authentication === 'none' &&
+    manifest.capabilities.persistentData === 'none' &&
+    manifest.capabilities.backgroundWork === 'none' &&
+    manifest.capabilities.externalEffects.length === 0;
 
   if (!valid) {
     throw new Error('Faunapoolen runtime capabilities do not match cx-product.json.');
