@@ -11,8 +11,8 @@ publishes when satisfied. Follow the shared [development contract](../SERVER-STA
 and [dev-first delivery rule](../AGENTS.md#user-facing-delivery). Automated mutation checks and
 release validation remain isolated and synthetic.
 
-Normal dev and production share `data/faunapoolen.db`. Keep paid generation under its existing
-explicit enablement and preserve the public-content publication boundary.
+Development and production use separate credentials for the shared AquaHub data. Keep paid
+generation in the production AquaHub worker and preserve the public-content publication boundary.
 
 Faunapoolen is the public Angular website served by one TypeScript/Express process. AquaHub owns administration, data, AI and notifications. Keep the public catalogue and form client in this product and use the registered AquaHub APIs.
 
@@ -42,8 +42,8 @@ pnpm e2e
 pnpm start:web
 ```
 
-Use `pnpm verify:change` for ordinary local proof. Its product-owned public routes, worker and
-provider risk boundaries, and options are documented in `DEVELOPMENT-VERIFICATION.md`.
+Use `pnpm verify:change` for ordinary local proof. Its product-owned public routes, AquaHub API
+boundary, and options are documented in `DEVELOPMENT-VERIFICATION.md`.
 
 Development uses Angular on `127.0.0.1:4240` and the compiled-compatible API on
 `127.0.0.1:4241`. Production uses `127.0.0.1:3040`. E2E tests use a runner-owned dynamic

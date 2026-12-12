@@ -10,7 +10,7 @@ English is the source editing language under `/en/`; Swedish keeps the root and 
 
 Old administrator bookmarks redirect to AquaHub. The website has no sign-in API, database or delivery worker. Use AquaHub for backups and recovery of active records. Keep historical recovery copies separate.
 
-Manage prices, enquiries, customers, campaigns and social posts in AquaHub. The public website reads the current package catalogue and forwards submissions with stable request identifiers. Design Studio remains a private preview.
+Manage prices and translated titles on the Faunapoolen dashboard in AquaHub. Use its sidebar for leads, customers, campaigns and social posts. The old inbox bookmark opens the Faunapoolen inbox. Use the dashboard form test control for synthetic checks. The public website reads the current package catalogue and forwards submissions with stable request identifiers. Design Studio remains a private preview.
 
 ## Work locally
 

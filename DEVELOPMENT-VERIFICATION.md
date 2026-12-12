@@ -19,6 +19,8 @@ pnpm verify:change --full
 - Documentation uses formatting only.
 - Public page changes use formatting, types, a production browser build, and the affected
   stable public route in the already-running local product on port `4240`.
+- Rendered checks wait for the initial catalogue and other page requests to settle. The continuing
+  price update request may stay open. The comparison must show all three package prices.
 - Article builds verify current authored localized content and metadata, functional links, image
   output and the complete public sitemap. Historical fixtures do not freeze article wording. English source extraction and translated
   catalogue coverage are checked separately by `pnpm i18n:check`.
