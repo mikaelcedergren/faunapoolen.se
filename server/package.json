@@ -11,12 +11,10 @@
   ],
   "scripts": {
     "dev:web": "tsx watch src/index.ts",
-    "dev:worker": "tsx watch src/worker.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "build": "node -e \"require('node:fs').rmSync('dist', { force: true, recursive: true })\" && tsc -p tsconfig.build.json",
     "start": "pnpm run start:web",
     "start:web": "cd .. && node server/dist/index.js",
-    "start:worker": "cd .. && node server/dist/worker.js",
     "test": "node --import tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {

@@ -43,7 +43,7 @@ for (const [entry, linkName, index, service, packageId] of [
     fountain: 'Fountainscapes',
     rainwater: 'Rainwater harvesting system',
   }[service];
-  test(`${entry} ${service} interest reaches the inbox without purchase configuration`, async ({
+  test(`${entry} ${service} interest includes the correct fields without purchase configuration`, async ({
     page,
   }) => {
     await page.goto(entry);
@@ -255,9 +255,8 @@ test('an inline enquiry recovers from an interrupted receipt without creating a 
     requests.push(route.request().postDataJSON().requestId);
     if (requests.length === 1) {
       await deliveryGate;
-      await route.fetch();
       await route.abort();
-    } else await route.continue();
+    } else await route.fallback();
   });
   const submit = page.getByRole('button', {
     name: 'Send enquiry',

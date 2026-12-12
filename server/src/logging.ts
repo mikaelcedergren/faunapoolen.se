@@ -8,7 +8,7 @@ let active: RuntimeLogger | undefined;
 
 /** Product identity composition; schema, privacy, context and bounded transport are shared. */
 export function configureFaunapoolenLogging(
-  role: 'web' | 'jobs' | 'operator',
+  role: 'web',
   environment: NodeJS.ProcessEnv = process.env,
   releaseId = 'source',
   sink?: LogSink,
@@ -31,6 +31,6 @@ export function configureFaunapoolenLogging(
 
 export const log: Pick<RuntimeLogger, 'emit'> = Object.freeze({
   emit(event) {
-    return (active ?? configureFaunapoolenLogging('operator')).emit(event);
+    return (active ?? configureFaunapoolenLogging('web')).emit(event);
   },
 });

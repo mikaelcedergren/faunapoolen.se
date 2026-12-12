@@ -26,7 +26,11 @@ export function siteConnection(env: NodeJS.ProcessEnv, scope: string) {
   }
   const production = env['AQUAHUB_PRODUCTION_TOKEN'],
     development = env['AQUAHUB_DEVELOPMENT_TOKEN'];
-  if (scope !== 'production' && production === undefined && development === undefined) return;
+  if (
+    (scope === 'validation' || (scope === 'test' && env['NODE_ENV'] === 'test')) &&
+    env['CX_DATA_MODE'] === 'isolated'
+  )
+    return createSiteClient(0, '');
   if (
     !production ||
     !development ||
@@ -45,6 +49,10 @@ export function siteConnection(env: NodeJS.ProcessEnv, scope: string) {
 export function createSiteClient(port: number, token: string) {
   const base = 'http://127.0.0.1:' + port + '/api/sites/' + site + '/v1';
   async function request(path: string, body?: unknown, headers: Record<string, string> = {}) {
+    // Isolated browser and release checks may render empty public data but never accept submissions.
+    if (port === 0) {
+      throw unavailable();
+    }
     let result: Response;
     try {
       result = await fetch(base + path, {
@@ -129,7 +137,7 @@ export function createSiteClient(port: number, token: string) {
         return res.sendStatus(410);
       return res.redirect(
         302,
-        (port === 3080 ? 'https://aquahub.me' : 'http://127.0.0.1:' + port) +
+        (port === 3080 || port === 0 ? 'https://aquahub.me' : 'http://127.0.0.1:' + port) +
           '/admin/' +
           links[key],
       );

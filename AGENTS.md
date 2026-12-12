@@ -14,15 +14,7 @@ release validation remain isolated and synthetic.
 Normal dev and production share `data/faunapoolen.db`. Keep paid generation under its existing
 explicit enablement and preserve the public-content publication boundary.
 
-Shared-storage upgrades require a coordinated maintenance window for every writer. The
-[cross-repo implementation record](../SHARED-DATA-DEVELOPMENT-PLAN.md) distinguishes source
-preparation from installed runtime adoption.
-
-Faunapoolen is the public English/Swedish/Danish/Italian/Spanish/Portuguese/German/Polish website at [faunapoolen.se](https://faunapoolen.se),
-private campaign studio at `/admin` and enquiry inbox at `/admin/enquiries`. The public site is an Angular 22 static-prerender application
-served by one compiled TypeScript/Express web process. A separate listener-free worker owns durable
-campaign generation. The owner-approved public rebuild uses the Aqua/editorial framework
-composition; the admin retains its existing framework theme choices.
+Faunapoolen is the public Angular website served by one TypeScript/Express process. AquaHub owns administration, data, AI and notifications. Keep the public catalogue and form client in this product and use the registered AquaHub APIs.
 
 Root standards remain authoritative for shared architecture, releases, operations, ports, and
 toolchain policy:
@@ -48,10 +40,9 @@ pnpm verify:change
 pnpm check
 pnpm e2e
 pnpm start:web
-pnpm start:worker
 ```
 
-Use `pnpm verify:change` for ordinary local proof. Its product-owned public/admin routes, worker and
+Use `pnpm verify:change` for ordinary local proof. Its product-owned public routes, worker and
 provider risk boundaries, and options are documented in `DEVELOPMENT-VERIFICATION.md`.
 
 Development uses Angular on `127.0.0.1:4240` and the compiled-compatible API on
@@ -72,27 +63,15 @@ server/src/public-routes.ts  shared pure URL and redirect catalogue
 scripts/sitemap.mjs          sitemap from rendered canonical pages
 scripts/flatten.mjs          preserves literal .html URLs after prerender
 server/src/index.ts          compiled web entrypoint
-server/src/worker.ts         compiled listener-free worker entrypoint
 server/src/runtime.ts        web lifecycle composition
-server/src/worker-runtime.ts worker lifecycle composition
-server/src/database.ts       product and shared-job migrations
-server/src/campaign-repository.ts
-                             sole campaign/auth/generation persistence
-data/faunapoolen.db          sole operational authority
-launchd/                     current web and worker definitions
+server/src/aquahub.ts        scoped site integration
+launchd/                     web definition
 ```
 
 There is one TypeScript server implementation and one Angular source tree. Do not add a parallel
 JavaScript server, generated source mirror, alternate store, import fallback, or compatibility
 wrapper. Git history is the historical record; active source and documentation describe only the
 current system.
-
-The database is required to exist in shared dev and production. Both roles verify the exact
-current schema before writes and refuse pending migrations. Only explicit offline maintenance
-accepts a supported older migration prefix. Current schema
-owns campaigns, signed owner sessions, login windows, generation quotas, durable jobs, generation
-runs, provider effects, and bounded recovery state. Existing databases move forward through
-append-only migrations; never rewrite an applied migration or bypass the pre-write proof.
 
 ## Framework boundary
 
@@ -107,10 +86,7 @@ import, copied framework source, or compatibility shim.
 
 The owner explicitly replaced the old public skin with the Playground Aqua/editorial design.
 Article content and SEO metadata may be revised, including the DIY and comparison guides
-(owner decision, 3 October 2026). Preserve established public URL continuity when editing. The public and private admin UI use framework components, tokens, layouts, and portable AI
-guidance as-is. If the admin reveals a reusable gap, stop, explain it, and ask what the user wants
-to do. Do not patch it here or change Cortex unless the user explicitly authorises that framework
-work.
+(owner decision, 3 October 2026). Preserve established public URL continuity. Use framework components, tokens and layouts. Keep reusable fixes upstream and obtain explicit authorization before changing Cortex.
 
 ## Public content and URL contract
 
@@ -191,81 +167,6 @@ light, garden scale, materials and everyday character. Preserve those real photo
 The image-generation history and current asset prompts are recorded in
 [the editorial image record](docs/EDITORIAL-IMAGE-GENERATION.md).
 
-## Campaign studio
-
-The private admin turns one rough idea into one bilingual campaign through three durable stages:
-strategy, copy, and image prompts. The web process validates and admits work; the worker claims one
-fenced job at a time. The UI reports persisted state, not an artificial timer.
-
-Four rules are non-negotiable:
-
-- Never name an advertising network in user-facing copy. Internal network limits may remain
-  auditable in `copy-budgets.ts`, but the API exposes only the resolved bound and neutral reason.
-- Teaching text is authored in `marketing-rules.ts`; the model cites rule IDs and explains their
-  application but does not invent the rules.
-- The typed `/api/admin` HTTP contract owns reads and mutations. Mutations require an allowed
-  origin, revisions use compare-and-swap, and API paths are registered before browser fallback.
-- Every admin route is authenticated and non-indexable. Keep `public/robots.txt`, route
-  `seo.private`, and `PRIVATE_NOINDEX_PATHS` aligned for any new private route.
-
-An incomplete persisted campaign with no generation history may continue from the next derivable
-stage. Failed or ambiguous stages use the bounded retry path. A paid provider result that survives
-a local failure stays attached to its original run/effect identity and may use only the one durable
-application-recovery handoff; it must never trigger a second provider create.
-
-All collections have explicit hard bounds. Capacity is refused visibly—never silently evict a
-campaign, create process-local authority, add JSON fallback, dual-read data, or grow an unbounded
-history. Terminal generation aggregates use coordinated retention while active work and retry
-lineage remain intact.
-
-## Authentication and private configuration
-
-The web process loads only owned mode-`0600` `.env.web` values:
-
-- `ADMIN_USERNAME`
-- `ADMIN_PASSWORD`
-- `SESSION_SECRET`
-
-The worker loads only owned mode-`0600` `.env.worker` value `OPENAI_API_KEY`. Neither role reads
-the other role's file. Non-secret origin, data path, model, and
-`CAMPAIGN_GENERATION_ENABLED=0|1` belong in LaunchDaemon configuration.
-
-Paid generation remains disabled unless the owner explicitly authorises enablement. With generation
-disabled, the worker proves its sealed release identity and readiness but constructs no provider,
-claims no jobs, runs no recovery or maintenance timer, and creates no paid effect.
-
-## Production roles
-
-- `com.faunapoolen.server`: web listener on `127.0.0.1:3040`
-- `com.faunapoolen.jobs`: listener-free campaign worker
-- `/healthz`: fast web/database readiness
-- worker readiness: sealed identity-file lease
-- `.run/server.*.log` and `.run/jobs.*.log`: bounded runtime logs
-
-`bin/install-server-daemon --check` validates the two current definitions.
-`bin/install-server-daemon --apply` installs definitions only; it never starts or restarts
-services. Activation uses the shared narrow service administrator after the selected release is
-fully verified.
-
 ## Test and data boundaries
 
-Tests use only OS-temporary synthetic databases, browser assets, and private-role fixtures. They
-must refuse external fetches and never load the repository's real `.env.web`, `.env.worker`, or
-`data/faunapoolen.db`.
-
-Operational campaign data, secrets, logs, and release state are ignored by Git. Preserve the
-authoritative SQLite database and registered backups. The protected private source archive under
-`.run/campaigns` is data only and is never a runtime input or fallback.
-
-## Shared storage maintenance
-
-The registered offline candidate tools run `quiesce-database`, `migrate-database`, and
-`verify-database` from `server/dist/database-maintenance.js`. They do not load secrets, seed data,
-or start workers. The host operator must prove every dev and production writer stopped, take a
-verified backup, migrate once, and select schema-compatible runtimes before restarting.
-
-Migration preserves old jobs and their domain records in the held `legacy` scope. New workers
-cannot claim them. `server/src/scope-migration.ts` assigns reviewed terminal or never-attempted jobs
-and their domain owner atomically. Attempted or ambiguous provider work requires explicit outcome
-resolution before assignment; never infer an origin or replay it automatically. Old isolated dev
-stores remain preserved until a separately reviewed import resolves duplicate or changed records.
+Use only isolated fixtures for automated submissions. Never load real credentials or contact production services in tests. Follow the [operating guide](DOMAIN_SETUP.md) for deployment.

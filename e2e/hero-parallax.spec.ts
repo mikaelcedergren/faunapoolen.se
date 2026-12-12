@@ -125,7 +125,7 @@ for (const width of [1440, 390]) {
       await page.route('**/api/packages', async (route) => {
         await gate;
         if (outcome === 'failure') await route.fulfill({ status: 503, body: '{}' });
-        else await route.continue();
+        else await route.fallback();
       });
       await page.goto('/en/nature-pools/pricing/');
       await page.evaluate(() => document.fonts.ready);

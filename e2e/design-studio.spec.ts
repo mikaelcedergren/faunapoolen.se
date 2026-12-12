@@ -2,6 +2,32 @@ import { expect, test } from './test';
 import type { EnquirySubmission } from '../server/src/enquiry-contracts';
 
 test.use({ viewport: { width: 1440, height: 900 } });
+test.beforeEach(async ({ page }) => {
+  let scene: unknown;
+  let revision = 0;
+  await page.route('**/api/studio/*', async (route) => {
+    const req = route.request(),
+      action = req.url().split('/').pop();
+    if (action === 'open')
+      return scene ? route.fulfill({ json: { scene, revision } }) : route.fulfill({ status: 404 });
+    if (action === 'delete') {
+      scene = undefined;
+      return route.fulfill({ json: {} });
+    }
+    const body = req.postDataJSON();
+    scene = body.scene;
+    const preview = {
+      link: new URL('/design/#edit=' + req.headers()['authorization'].slice(7), req.url()).href,
+      recipient: body.email || body.enquiry?.email,
+      subject: 'Synthetic preview',
+      message: 'Test',
+      thumbnail: body.enquiry?.fields.find(
+        (field: { id: string }) => field.id === 'designThumbnail',
+      )?.value,
+    };
+    return route.fulfill({ json: { revision: ++revision, preview } });
+  });
+});
 test('edit a layered garden on the canvas and submit the displayed design', async ({ page }) => {
   await page.goto('/design/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -104,18 +130,6 @@ test('edit a layered garden on the canvas and submit the displayed design', asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByText(/Open the design studio on a larger screen/)).toBeVisible();
   await expect(canvas).toBeHidden();
-  await page.goto('/en/admin/customers');
-  await page.getByRole('textbox', { name: 'Username', exact: true }).fill('faunapoolen-e2e-owner');
-  await page.locator('input[name="password"]').fill('faunapoolen-e2e-owner-password');
-  await button('Sign in').click();
-  await page.getByText('Studio review', { exact: true }).click();
-  const preview = page.getByRole('img', { name: 'Submitted garden design' });
-  await expect(preview).toBeVisible();
-  await expect
-    .poll(() => preview.evaluate((img: HTMLImageElement) => img.naturalWidth))
-    .toBeGreaterThan(0);
-  await button('View submitted design').click();
-  await expect(page.getByRole('img', { name: 'Full submitted garden design' })).toBeVisible();
 });
 
 test('upload a photo, crop it, then switch to a blank canvas without losing objects', async ({

@@ -1,16 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from './test';
-import {
-  PUBLIC_LANGUAGES,
-  LANGUAGE_NAMES,
-  LANGUAGE_ENGLISH_NAMES,
-} from '../server/src/public-routes';
+import { PUBLIC_LANGUAGES, LANGUAGE_NAMES } from '../server/src/public-routes';
 
 for (const language of ['it', 'es', 'pt', 'de', 'pl'] as const) {
   const copy = JSON.parse(
     readFileSync(new URL(`../src/locale/messages.${language}.json`, import.meta.url), 'utf8'),
   ).translations;
-  test(`${language}: translated waterscape choice survives language switching and reaches the inbox`, async ({
+  test(`${language}: translated waterscape choice survives language switching and reaches the enquiry request`, async ({
     page,
   }) => {
     await page.goto('/en/waterscapes/');
@@ -42,26 +38,6 @@ for (const language of ['it', 'es', 'pt', 'de', 'pl'] as const) {
       expect.objectContaining({ id: 'service', value: copy['site.services.rainwater.name'] }),
     );
     await expect(page.getByText(copy['enquiry.received'], { exact: true })).toBeVisible();
-    await page.goto('/en/admin/customers/');
-    await page
-      .getByRole('textbox', { name: 'Username', exact: true })
-      .fill('faunapoolen-e2e-owner');
-    await page.locator('input[name="password"]').fill('faunapoolen-e2e-owner-password');
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await page
-      .getByRole('textbox', { name: 'Find a customer', exact: true })
-      .fill(`language-${language}@example.test`);
-    await page.getByText('Synthetic translated enquiry', { exact: true }).click();
-    await expect(
-      page.getByText(
-        `Submitted by Synthetic translated enquiry · ${LANGUAGE_ENGLISH_NAMES[language]}`,
-        { exact: true },
-      ),
-    ).toBeVisible();
-    await expect(
-      page.getByText(copy['site.services.rainwater.name'], { exact: true }),
-    ).toBeVisible();
-    await page.screenshot({ path: `/tmp/language-${language}-inbox.png`, fullPage: true });
   });
 }
 

@@ -29,15 +29,9 @@ const PUBLIC_LITERAL_HTML_ROUTES = Object.values(GUIDE_SLUGS).map((slug) => 'blo
 function createEnvironment(root: string, browserDirectory: string): FaunapoolenEnvironment {
   return {
     execution: { executionScope: 'test', dataMode: 'isolated', scheduleOwner: false },
-    adminPassword: 'synthetic-password-value',
-    adminUsername: 'owner',
     appOrigin: 'http://127.0.0.1:4359',
     browserDirectory: path.join(root, 'dist', 'browser'),
     browserDirectoryOverride: browserDirectory,
-    cookieSecure: false,
-    dataDirectory: path.join(root, 'data'),
-    databasePath: path.join(root, 'data', 'faunapoolen.db'),
-    generationEnabled: false,
     host: '127.0.0.1',
     isProduction: false,
     mutationOrigins: ['http://127.0.0.1:4359'],
@@ -45,8 +39,6 @@ function createEnvironment(root: string, browserDirectory: string): FaunapoolenE
     operationalRoot: root,
     port: 4359,
     releaseValidation: false,
-    sessionSecret: 's'.repeat(48),
-    sessionTtlSeconds: 3_600,
   };
 }
 
@@ -227,27 +219,72 @@ test('ordinary production startup requires a validated browser snapshot', (t) =>
   );
 });
 
-test('runtime proves browser availability before opening campaign storage or binding HTTP', () => {
+test('runtime proves browser availability before binding HTTP', () => {
   const source = fs.readFileSync(new URL('./runtime.ts', import.meta.url), 'utf8');
   const startup = source.indexOf('export async function startFaunapoolenServer');
   const browserAssertion = source.indexOf('assertBrowserServingForStartup({', startup);
-  const persistenceOpen = source.indexOf('createFaunapoolenPersistence({', startup);
   const publicApp = source.indexOf('publicApplication(', startup);
   const publicListener = source.indexOf('await listenHttpApplication(', startup);
   const publicReturn = source.indexOf('return Object.freeze(', publicListener);
-  const listener = source.indexOf('await listenHttpApplication(', persistenceOpen);
 
   assert.ok(startup >= 0);
   assert.ok(browserAssertion > startup);
   assert.ok(publicApp > browserAssertion);
   assert.ok(publicListener > publicApp);
   assert.ok(publicReturn > publicListener);
-  assert.ok(persistenceOpen > publicReturn);
-  assert.ok(listener > persistenceOpen);
 
   const browserSource = fs.readFileSync(new URL('./browser-serving.ts', import.meta.url), 'utf8');
   assert.doesNotMatch(
     browserSource,
     /Faunapoolen browser release is missing|readActiveBrowserRelease/,
   );
+});
+
+import { createSiteClient, siteConnection } from './aquahub.js';
+import { publicApplication } from './app.js';
+import { randomUUID } from 'node:crypto';
+
+test('AquaHub is required in shared modes and public enquiries wait for the matching receipt', async (t) => {
+  for (const scope of ['development', 'production']) assert.throws(() => siteConnection({}, scope));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'public-hub-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const directory = path.join(root, 'dist', 'browser');
+  writeFixture(directory);
+  const env = createEnvironment(root, directory);
+  const fixture = express();
+  const seen: string[] = [];
+  let valid = true;
+  fixture.post('/api/sites/faunapoolen/v1/enquiries', express.json(), (req, res) => {
+    if (req.headers.authorization !== 'Bearer synthetic') return res.sendStatus(401);
+    seen.push(req.body.requestId);
+    return res.json({ id: valid ? req.body.requestId : randomUUID() });
+  });
+  const listen = async (app: express.Express) => {
+    const server = await new Promise<import('node:http').Server>((resolve) => {
+      const s = app.listen(0, '127.0.0.1', () => resolve(s));
+    });
+    t.after(() => new Promise<void>((resolve) => server.close(() => resolve())));
+    return (server.address() as AddressInfo).port;
+  };
+  const hub = createSiteClient(await listen(fixture), 'synthetic');
+  const port = await listen(
+    publicApplication(env, undefined, createFaunapoolenBrowserServing(env), hub),
+  );
+  const id = randomUUID();
+  const send = (origin: string) =>
+    fetch('http://127.0.0.1:' + port + '/api/enquiries', {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        requestId: id,
+        email: 'synthetic@example.invalid',
+        formVersion: 'consultation-v2',
+        fields: [{ id: 'name', label: 'Name', value: 'Synthetic' }],
+      }),
+    });
+  assert.equal((await send('https://example.invalid')).status, 403);
+  assert.equal((await send(env.appOrigin)).status, 201);
+  valid = false;
+  assert.equal((await send(env.appOrigin)).status, 503);
+  assert.deepEqual(seen, [id, id]);
 });

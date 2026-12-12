@@ -33,20 +33,6 @@ export const routes: Routes = [
         },
       ]
     : []),
-  ...[
-    'admin',
-    'admin/enquiries',
-    'admin/customers',
-    'admin/packages',
-    'admin/campaigns',
-    'admin/social-posts',
-  ].map((path) => ({
-    path,
-    canDeactivate: [(component: { canLeave(): Promise<boolean> }) => component.canLeave()],
-    loadComponent: () => import('./pages/admin/admin.component').then((m) => m.AdminComponent),
-    title: 'Admin | Faunapoolen',
-    data: { seo: { path: '/admin/', description: '', private: true } satisfies PageSeo },
-  })),
   ...siteRoutes,
   ...footballRoutes,
   ...Object.entries(LEGACY_REDIRECTS)

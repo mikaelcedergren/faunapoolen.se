@@ -3,7 +3,7 @@ import { configureFaunapoolenLogging, log } from './logging.js';
 
 configureFaunapoolenLogging('web');
 try {
-  loadFaunapoolenEnvironmentFiles({ role: 'web' });
+  loadFaunapoolenEnvironmentFiles();
   const { startFaunapoolenServer } = await import('./runtime.js');
   await startFaunapoolenServer({ entrypointUrl: import.meta.url });
 } catch (error) {

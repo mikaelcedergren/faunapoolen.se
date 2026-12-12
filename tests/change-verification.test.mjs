@@ -86,17 +86,9 @@ test('documentation, interface, E2E, and high-risk paths select their owning pro
   const ui = classifyChanges(['src/app/site/pages/about.page.ts']);
   assert.deepEqual(ui.checks, ['format', 'typecheck', 'build-browser', 'visual']);
   assert.deepEqual(ui.routes, ['/en/about/']);
-  const admin = classifyChanges(['src/app/pages/admin/admin.component.ts']);
-  assert.deepEqual(admin.checks, ['format', 'typecheck', 'build-browser', 'e2e', 'visual']);
-  assert.deepEqual(admin.routes, ['/admin/']);
   assert.deepEqual(classifyChanges(['e2e/smoke.spec.ts']).checks, ['format', 'e2e']);
   for (const file of [
     'AGENTS.md',
-    '.env.worker.example',
-    'server/src/database.ts',
-    'server/src/openai-provider.ts',
-    'server/src/worker-runtime.ts',
-    'launchd/com.faunapoolen.jobs.plist',
     'scripts/flatten.mjs',
     'scripts/verify-change.mjs',
     'tests/change-verification.test.mjs',
@@ -147,19 +139,6 @@ test('route mapping is bounded and product-owned', () => {
     '/en/blog/posts/pool-conversions.html',
   );
   assert.equal(routeForSourcePath('src/app/site/pages/nature-pools.page.ts'), '/en/nature-pools/');
-  assert.equal(routeForSourcePath('src/app/pages/admin/admin.component.ts'), '/admin/');
-  assert.equal(
-    routeForSourcePath('src/app/pages/admin/packages.component.ts'),
-    '/en/admin/packages/',
-  );
-  assert.equal(
-    routeForSourcePath('src/app/pages/admin/social-posts.component.ts'),
-    '/en/admin/social-posts/',
-  );
-  assert.equal(
-    routeForSourcePath('src/app/pages/admin/enquiry-inbox.component.ts'),
-    '/en/admin/customers/',
-  );
   assert.equal(routeForSourcePath('src/styles.scss'), '/');
   assert.equal(safeEvidenceName('/admin/'), 'admin');
 });

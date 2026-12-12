@@ -110,10 +110,6 @@ function uniqueRoutes(routes, fallback = '/') {
 export function routeForSourcePath(file) {
   const post = /^src\/app\/site\/articles\/([^/]+)\.ts$/u.exec(file)?.[1];
   if (post) return `/en/blog/posts/${post}.html`;
-  if (file.startsWith('src/app/pages/admin/social-posts')) return '/en/admin/social-posts/';
-  if (file.startsWith('src/app/pages/admin/packages.component')) return '/en/admin/packages/';
-  if (file.startsWith('src/app/pages/admin/enquiry-inbox')) return '/en/admin/customers/';
-  if (file.startsWith('src/app/pages/admin/')) return '/admin/';
   const page = /^src\/app\/site\/pages\/([^.]+)\.page\./u.exec(file)?.[1];
   return PUBLIC_PAGES.en[page] ?? '/';
 }
@@ -135,13 +131,12 @@ export function classifyChanges(
   const has = (pattern) => changedFiles.some((file) => pattern.test(file));
   const documentationPattern = /^(?:README\.md|DOMAIN_SETUP\.md|.*\.md)$/u;
   const interfacePattern = /^(?:src\/|public\/)/u;
-  const privateInterfacePattern =
-    /^src\/app\/pages\/(?:admin\/|campaigns\/)|^src\/app\/(?:app\.component|app\.routes\.ts$)/u;
+  const shellPattern = /^src\/app\/(?:app\.component|app\.routes\.ts$)/u;
   const e2ePattern = /^(?:e2e\/|playwright\.config\.ts$|scripts\/(?:run-e2e|e2e-server)\.mjs$)/u;
   const highRiskPattern =
     /^(?:AGENTS\.md|CLAUDE\.md|\.agents\/|\.codex\/|\.gitignore$|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|angular\.json|tsconfig(?:\.[^.]+)?\.json|cx-product\.json|proxy\.conf\.json|\.github\/|\.env\.(?:web|worker)\.example$|server\/|launchd\/|bin\/|ops\/|scripts\/(?:verify-change|dev|flatten)\.mjs$|tests\/(?:server\/|change-verification\.test\.mjs$)|src\/(?:main\.server\.ts$|app\/app\.config\.server\.ts$|app\/app\.routes\.ts$)|public\/robots\.txt$|DEVELOPMENT-VERIFICATION\.md$)/u;
   const interfaceFiles = changedFiles.filter((file) => interfacePattern.test(file));
-  const privateInterfaceChange = has(privateInterfacePattern);
+  const shellChange = has(shellPattern);
   const e2eChange = has(e2ePattern);
   const unknownChange = changedFiles.some(
     (file) =>
@@ -154,7 +149,7 @@ export function classifyChanges(
 
   if (highRisk) {
     checks.add('full');
-    if (e2eChange || privateInterfaceChange) checks.add('e2e');
+    if (e2eChange || shellChange) checks.add('e2e');
     if (interfaceFiles.length > 0) {
       checks.add('visual');
       routes.push(...interfaceFiles.map(routeForSourcePath));
@@ -167,7 +162,7 @@ export function classifyChanges(
       checks.add('format');
       checks.add('typecheck');
       checks.add('build-browser');
-      if (privateInterfaceChange) checks.add('e2e');
+      if (shellChange) checks.add('e2e');
       checks.add('visual');
       routes.push(...interfaceFiles.map(routeForSourcePath));
     }
@@ -358,11 +353,41 @@ async function runVisual(check) {
         if (message.type() === 'error') browserErrors.push(message.text());
       });
       page.on('pageerror', (error) => browserErrors.push(error.message));
+      // A loaded catalogue keeps one request open for the next price revision.
+      // Count the initial price fetch and all other assets in the quiet window.
+      const pending = new Set();
+      let changed = Date.now();
+      page.on('request', (request) => {
+        const url = new URL(request.url());
+        if (
+          request.method() === 'GET' &&
+          url.origin === target.origin &&
+          url.pathname === '/api/packages' &&
+          /^\?after=\d+$/.test(url.search)
+        )
+          return;
+        pending.add(request);
+        changed = Date.now();
+      });
+      const done = (request) => {
+        if (pending.delete(request)) changed = Date.now();
+      };
+      page.on('requestfinished', done);
+      page.on('requestfailed', done);
       const response = await page.goto(`${target.origin}${target.route}`, {
         timeout: 20_000,
-        waitUntil: 'networkidle',
+        waitUntil: 'load',
       });
       if (!response?.ok()) throw new Error(`Route ${target.route} returned ${response?.status()}`);
+      const deadline = Date.now() + 20_000;
+      while (pending.size || Date.now() - changed < 500) {
+        if (Date.now() >= deadline)
+          throw new Error('Public page requests did not settle on ' + target.route);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      const comparison = page.locator('fp-package-comparison');
+      if (await comparison.count())
+        await comparison.locator('cx-metric').nth(2).waitFor({ state: 'visible', timeout: 10000 });
       if (browserErrors.length > 0) {
         throw new Error(
           `Route ${target.route} reported browser errors:\n${browserErrors.join('\n')}`,

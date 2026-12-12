@@ -11,7 +11,3 @@ export interface PackageCatalogue {
   revision: number;
   packages: PackageValues[];
 }
-export interface PackageService {
-  read(): PackageCatalogue;
-  update(value: unknown): PackageCatalogue;
-}

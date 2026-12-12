@@ -16,7 +16,6 @@ policy. This file records only Faunapoolen-specific values.
 - alternate hostname: `www.faunapoolen.se`, redirected to the apex
 - app listener: `127.0.0.1:3040`
 - web service: `com.faunapoolen.server`
-- worker service: `com.faunapoolen.jobs`
 - health: `http://127.0.0.1:3040/healthz`
 - active nginx file: `/opt/homebrew/etc/nginx/servers/faunapoolen.se.conf`
 - source examples: `ops/faunapoolen.nginx.conf.example` and
@@ -29,52 +28,12 @@ certificate-renewal service owns renewal.
 `public/CNAME` is intentionally absent. Do not add GitHub Pages or another public host without an
 explicit hosting change.
 
-## Cache and private routes
+## Administration and data
 
-Public static pages use the shared short nginx micro-cache. Never cache:
+[AquaHub](https://aquahub.me) owns administration, data and background work. This website has a single web process. Keep only the two site credentials `AQUAHUB_PRODUCTION_TOKEN` and `AQUAHUB_DEVELOPMENT_TOKEN` in the private `.env.web` file (0600). The server calls the versioned site API over loopback on port 3080 in production and 4325 in development. Missing site credentials stop startup. Public visitors never receive these keys.
 
-- `/healthz`
-- `/api/admin`
-- authentication responses
-- generation status
-- campaign mutations
+Old administrator bookmarks redirect to AquaHub. The website has no sign-in API, database or delivery worker. Use AquaHub for backups and recovery of active records. Keep historical recovery copies separate.
 
-The Express process sets `X-Robots-Tag: noindex, nofollow` on every private admin/API response.
-nginx must preserve that header. `public/robots.txt`, private route metadata, and
-`PRIVATE_NOINDEX_PATHS` must remain aligned.
+## Verification
 
-## Production roles
-
-The two roles come from one selected immutable server artifact:
-
-- `server/dist/index.js` is the only listener
-- `server/dist/worker.js` is listener-free
-- `data/faunapoolen.db` is their sole structured authority
-- `.env.web` and `.env.worker` are separate mode-`0600` private files
-- the worker publishes readiness through its sealed identity-file lease
-
-Validate source definitions with:
-
-```bash
-bin/install-server-daemon --check
-```
-
-Applying that installer updates definitions only. Service activation and restarts use the shared
-narrow administrator after the selected release passes full verification.
-
-## Release verification
-
-After a release, verify the closure required by its class:
-
-- selected and running browser/server identities agree
-- local `/healthz` is ready
-- both LaunchDaemon roles are running when expected
-- worker readiness matches the selected server release
-- apex HTTPS returns the selected browser build
-- `www` and HTTP redirect to the apex
-- a representative Swedish page, English page, protected blog post, sitemap, and real 404 behave
-  correctly
-- private admin/API responses are uncached and noindexed
-
-Do not use DNS changes as application rollback. Current immutable release selection and protected
-data backups are the recovery mechanisms for the current architecture.
+Use the paired release workflow for browser and server changes. Check the home page, the public package feed, legacy redirects and the absence of local sign-in endpoints. Do not send live test enquiries without authorization.
