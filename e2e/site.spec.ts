@@ -19,6 +19,13 @@ test('FAQ answers open by keyboard and language changes keep the FAQ page', asyn
     .getByRole('button', { name: 'How much space does a nature pool need?', exact: true })
     .click();
   await expect(first).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('button', { name: 'What does a nature pool cost?', exact: true }).click();
+  await expect(
+    page.getByText(
+      /Our smallest nature pool package starts at .*430,000.*excluding VAT and shipping/,
+    ),
+  ).toBeVisible();
+  await expect(page.getByText(/Every package includes design and coordination/)).toBeVisible();
   await page
     .locator('cx-masthead')
     .getByRole('button', { name: 'Language: English', exact: true })

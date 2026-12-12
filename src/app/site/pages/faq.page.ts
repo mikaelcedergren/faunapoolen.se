@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import {
   CxHeroComponent,
   CxListComponent,
@@ -6,6 +6,8 @@ import {
 } from '@mikaelcedergren/cx-framework';
 import { FAUNAPOOLEN_COMMERCIAL } from '../content/faunapoolen-commercial';
 import { FAUNAPOOLEN_EDITORIAL } from '../content/faunapoolen-editorial';
+import { PublicPackageCatalogue } from '../package-catalogue';
+import { FAUNAPOOLEN_EVIDENCE_COPY } from '../content/faunapoolen-evidence';
 import { FAQ_ITEMS, FAQ_TITLE } from '../content/faunapoolen-faq';
 import { SitePage } from '../site-page';
 import { SiteShellComponent } from '../site-shell.component';
@@ -17,6 +19,8 @@ import { SiteShellComponent } from '../site-shell.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FaqPage extends SitePage {
+  protected readonly catalogue = inject(PublicPackageCatalogue);
+  protected readonly evidence = FAUNAPOOLEN_EVIDENCE_COPY;
   protected readonly editorial = FAUNAPOOLEN_EDITORIAL;
 
   protected readonly commercial = FAUNAPOOLEN_COMMERCIAL;

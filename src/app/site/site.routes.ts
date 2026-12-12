@@ -5,7 +5,7 @@ import { sitePath } from './site-paths';
 import { activeLanguage, languageBase } from './language';
 import { BLOG_ARTICLES } from './content/blog-catalog';
 import { ARTICLE_LOADERS } from './article-loaders';
-import { SERVICE_AREA, type PageSeo } from '../shared/seo';
+import { SERVICE_AREA, SITE_ORIGIN, type PageSeo } from '../shared/seo';
 const locale = activeLanguage();
 const loaders = {
   home: () => import('./pages/home.page').then((m) => m.HomePage),
@@ -44,13 +44,16 @@ function pageRoute(page: Exclude<FaunapoolenPage, 'guide'>): Route {
       blekinge: 'Blekinge',
       smaland: 'Småland',
     };
+    const url = SITE_ORIGIN + sitePath(page, locale);
     seo.graph = [
       {
         '@type': 'Service',
-        '@id': 'https://faunapoolen.se' + sitePath(page, locale) + '#service',
+        mainEntityOfPage: { '@id': url + '#webpage' },
+        description: seo.description,
+        '@id': url + '#service',
         name: PAGE_SEO[page].title.split(' | ')[0],
-        url: 'https://faunapoolen.se' + sitePath(page, locale),
-        provider: { '@id': 'https://faunapoolen.se/#organization' },
+        url,
+        provider: { '@id': SITE_ORIGIN + '/#organization' },
         areaServed: names[page]
           ? [
               {

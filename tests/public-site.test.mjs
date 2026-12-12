@@ -404,6 +404,11 @@ for (const path of PUBLIC_CANONICAL_PATHS) {
       assert.equal(meta('article:modified_time'), undefined);
     }
     const service = data['@graph'].find((node) => node['@type'] === 'Service');
+    if (service) {
+      assert.equal(service.mainEntityOfPage['@id'], page['@id']);
+      assert.equal(service.provider['@id'], organization['@id']);
+      assert.equal(service.description, page.description);
+    }
     if (service && /\/nature-pools\/(?:pricing\/)?$/.test(path))
       assert.deepEqual(service.areaServed, organization.areaServed);
   });

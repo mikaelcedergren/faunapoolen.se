@@ -24,6 +24,12 @@ export class PublicPackageCatalogue {
       price: values.price,
     })),
   );
+  readonly startingPriceText = computed(() => {
+    const smallest = this.packages().find((item) => item.id === 'glade');
+    if (!smallest) return '';
+    const price = this.price(smallest);
+    return $localize`:@@site.guideQuestions.startingPrice:Our smallest nature pool package starts at ${price}:PRICE:, excluding VAT and shipping.`;
+  });
   money(value: number): string {
     return this.currency.format(value);
   }

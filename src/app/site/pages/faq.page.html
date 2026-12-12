@@ -10,7 +10,15 @@
       @for (item of items; track item.id) {
         <cx-list-item [itemId]="item.id" [heading]="item.question" [expandable]="true">
           <div class="cx-editorial">
+            @if (item.id === 'price' && catalogue.startingPriceText()) {
+              <p>{{ catalogue.startingPriceText() }}</p>
+            }
             <p>{{ item.answer }}</p>
+            @if (item.id === 'site') {
+              <p>
+                <a [href]="routeFor('gotland')">{{ evidence.caseLink }} →</a>
+              </p>
+            }
             @if (item.id === 'filtration') {
               <p>
                 <a [href]="guideHref('how-filtering-works-with-nature-pools')"
@@ -40,6 +48,7 @@
               </p>
             }
             @if (item.id === 'price') {
+              <p>{{ commercial.scopeBody }}</p>
               <p>
                 <a [href]="routeFor('pricing')">{{ editorial.priceLink }} →</a>
               </p>

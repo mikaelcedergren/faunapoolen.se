@@ -14,7 +14,7 @@ export const FAQ_ITEMS = [
   {
     id: 'price',
     question: $localize`:@@site.faq.price.question:What does a nature pool cost?`,
-    answer: $localize`:@@site.faq.price.answer:Our pool options show indicative starting prices excluding VAT and shipping. Ground conditions, access, size and materials affect the quotation. Ponds, streams and other water features are quoted individually.`,
+    answer: $localize`:@@site.faq.price.answer:The cost of a nature pool depends on its size, materials and how easily machinery can reach the site. We assess rock excavation and soil removal separately and quote individually for ponds and streams.`,
   },
   {
     id: 'care',
@@ -69,7 +69,7 @@ export const FAQ_ITEMS = [
   {
     id: 'location',
     question: $localize`:@@site.faq.location.question:Where do you build nature pools?`,
-    answer: $localize`:@@site.faq.location.answer:We build nature pools throughout the EU, with a focus on Sweden and Denmark. In Sweden, we cover the whole country, including Skåne, Halland, Blekinge and Småland. Tell us your town or postcode so we can discuss the property and agree the next step.`,
+    answer: $localize`:@@site.faq.location.answer:Faunapoolen designs and builds nature pools throughout the EU, with a focus on Sweden and Denmark. In Sweden, we cover the whole country, including Skåne, Halland, Blekinge and Småland. Tell us your town or postcode so we can discuss the property and agree the next step.`,
   },
   {
     id: 'existing',

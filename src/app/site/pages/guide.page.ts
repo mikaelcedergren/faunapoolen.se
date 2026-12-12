@@ -96,10 +96,8 @@ export class GuidePage extends SitePage {
     const article = this.document.createElement('div');
     article.innerHTML =
       sanitizer.sanitize(SecurityContext.HTML, this.routeSnapshot.data['bodyHtml'] as string) ?? '';
-    const smallestPackage = this.packageCatalogue?.packages().find((item) => item.id === 'glade');
-    if (smallestPackage && this.packageCatalogue) {
-      const price = this.packageCatalogue.price(smallestPackage);
-      const startingPrice = $localize`:@@site.guideQuestions.startingPrice:Our smallest nature pool package starts at ${price}:PRICE:, excluding VAT and shipping.`;
+    const startingPrice = this.packageCatalogue?.startingPriceText();
+    if (startingPrice) {
       article.querySelector('p')?.prepend(this.document.createTextNode(`${startingPrice} `));
     }
     article.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((heading) => {
