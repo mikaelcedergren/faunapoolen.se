@@ -27,34 +27,35 @@ for (const [path, heading, cta, contact] of [
 for (const [entry, linkName, index, service, packageId] of [
   ['/en/nature-pools/', 'Enquire about this pool', 1, 'pool', 'summer'],
   ['/en/nature-pools/pricing/', 'Enquire about this pool', 1, 'pool', 'summer'],
-  ['/en/waterscapes/', 'Ask us about this', 0, 'pond', 'unsure'],
-  ['/en/waterscapes/', 'Ask us about this', 1, 'koi', 'unsure'],
-  ['/en/waterscapes/', 'Ask us about this', 2, 'stream', 'unsure'],
-  ['/en/waterscapes/', 'Ask us about this', 3, 'waterfall', 'unsure'],
-  ['/en/waterscapes/', 'Ask us about this', 4, 'fountain', 'unsure'],
-  ['/en/waterscapes/', 'Ask us about this', 5, 'rainwater', 'unsure'],
+  ['/en/waterscapes/', 'Let’s plan your water garden', 0, 'water-gardens', 'unsure'],
 ] as const) {
-  const serviceLabel = {
-    pool: 'Nature pool',
-    pond: 'Garden pond',
-    koi: 'Koi pond',
-    stream: 'Stream',
-    waterfall: 'Waterfall',
-    fountain: 'Fountainscapes',
-    rainwater: 'Rainwater harvesting system',
-  }[service];
+  const serviceLabel = service === 'pool' ? 'Nature pool' : 'Water gardens';
   test(`${entry} ${service} interest includes the correct fields without purchase configuration`, async ({
     page,
   }) => {
     await page.goto(entry);
+    if (service !== 'pool') {
+      await expect(page.locator('main a[href*="configure"], fp-contact-invitation')).toHaveCount(0);
+      await expect(page.locator('#consultation form')).toHaveCount(1);
+      await expect(page.locator('#consultation a[href^="tel:"]')).toHaveText('+46 73 540 67 57');
+      await expect(page.locator('[aria-labelledby="garden-contact"] p').last()).toHaveText(
+        'Half an hour later, you’re still there.',
+      );
+      await expect(page.locator('cx-hero a')).toHaveAttribute(
+        'href',
+        '/en/waterscapes/#consultation',
+      );
+      await expect(page.locator('cx-hero h1')).toHaveCSS('text-align', 'center');
+      await expect(page.locator('fp-process cx-card')).toHaveCount(3);
+      await expect(page.locator('cx-list-item [aria-expanded="false"]')).toHaveCount(6);
+    }
     await page.getByRole('link', { name: linkName, exact: true }).nth(index).click();
     await expect(page).toHaveURL(
       service === 'pool'
         ? new RegExp(entry.replace(/\/$/, '') + '/?\\?package=summer#consultation$')
-        : /\/en\/configure\/?\?/,
+        : /\/en\/waterscapes\/?#consultation$/,
     );
     if (service !== 'pool') {
-      await expect(page).toHaveURL(new RegExp('service=' + service));
       await expect(page.getByRole('combobox')).toContainText(serviceLabel);
       await page.reload();
       await expect(page.getByRole('combobox')).toContainText(serviceLabel);
@@ -78,7 +79,7 @@ for (const [entry, linkName, index, service, packageId] of [
     const response = await received;
     expect(response.status()).toBe(201);
     const payload = response.request().postDataJSON();
-    expect(payload.formVersion).toMatch(/^consultation/);
+    expect(payload.formVersion).toBe('consultation-compact-v2');
     expect(payload.fields).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ id: 'location', value: 'Synthetic garden' }),
@@ -98,6 +99,40 @@ for (const [entry, linkName, index, service, packageId] of [
       page.getByText('Your enquiry has been received', { exact: true }),
     ).toBeInViewport();
     await expect(page.getByRole('textbox')).toHaveCount(0);
+  });
+}
+
+test('a water garden choice follows a language switch without changing the canonical URL', async ({
+  page,
+}) => {
+  await page.goto('/en/waterscapes/');
+  await page.getByRole('button', { name: 'Reject all', exact: true }).click();
+  await page.getByRole('combobox').click();
+  await page.getByRole('option', { name: 'Koi pond', exact: true }).click();
+  await expect.poll(() => new URL(page.url()).searchParams.get('service')).toBe('koi');
+  await page.locator('footer cx-language-selector button').first().click();
+  await page.getByRole('option', { name: /Svenska/ }).click();
+  await expect(page.getByRole('combobox')).toContainText('Koidamm');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://faunapoolen.se/waterscapes/',
+  );
+});
+
+for (const [service, label] of Object.entries({
+  'water-gardens': 'Water gardens',
+  pond: 'Garden pond',
+  koi: 'Koi pond',
+  stream: 'Stream',
+  waterfall: 'Waterfall',
+  fountain: 'Fountainscapes',
+  rainwater: 'Rainwater harvesting system',
+})) {
+  test(`Existing ${service} enquiry links keep their specific selection`, async ({ page }) => {
+    await page.goto('/en/configure/?service=' + service);
+    await expect(page.getByRole('combobox')).toContainText(label);
+    await page.reload();
+    await expect(page.getByRole('combobox')).toContainText(label);
   });
 }
 

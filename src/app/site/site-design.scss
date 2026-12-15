@@ -169,7 +169,6 @@
     block-size: auto;
     aspect-ratio: 3 / 2;
     object-fit: cover;
-    border-radius: var(--radius-media-lg);
   }
 
   .fp-feature {
@@ -258,6 +257,9 @@
   }
 
   .fp-photo,
+  .fp-film-frame,
+  .fp-guidance-photo,
+  .fp-article-photo,
   #guide-body img {
     border-radius: var(--radius-media-lg);
   }
@@ -465,7 +467,6 @@
     block-size: auto;
     aspect-ratio: 3 / 2;
     object-fit: cover;
-    border-radius: var(--radius-lg);
   }
 
   .fp-project-quote {

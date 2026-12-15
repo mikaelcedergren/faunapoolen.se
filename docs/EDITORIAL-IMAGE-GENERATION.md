@@ -8,6 +8,33 @@ Current style authorities, each with approved visual references:
 Earlier prompts below record provenance. Use the relevant current style guide for future edits;
 the blueprint guide owns the reusable prompt, scene briefs and transparent website export rules.
 
+## 15 December 2026 – Water gardens
+
+For Water gardens and its homepage introduction, the owner requested close details with a
+shallow depth of field and visible bokeh. Keep this tighter framing specific to these features.
+The closing frame is the exception. The owner requested a wider view from home to show how the water fits into the garden.
+These six images illustrate possibilities for an existing garden. They do not document installations.
+
+Built-in Imagegen used the approved candid garden photograph for light and colour and Gotland
+1541 for stone texture. The photographs themselves are unchanged. The new exports live under
+`public/assets/images/faunapoolen/editorial/water-garden-` at 1536 × 1024 and 768 × 512
+(`-small`), WebP quality 87, or 91 for the closing photograph.
+
+Shared prompt
+
+> Create one original photoreal editorial still, wide landscape 3:2, full bleed. The supplied first image is a style reference for colours and believable sunlight only, the second is only a material reference for Scandinavian stone. NEW DIRECTION: MUCH closer, a quiet detail in a real small Swedish garden, taken by a garden photographer with a fast 100mm macro lens wide open, f/2.0. Extremely simple, dreamy and intimate. One tiny point of interest, crisp in a very narrow focal plane, everything behind melts into beautifully smooth natural bokeh. Atmospheric real lens rendering and soft glimmers. The garden is only suggested. Less is more. No overviews, no wide shots, absolutely no pool, no big pond, no house, no horizon, no people. No busy textures, clutter or excessive sparkles, no artificial sharpening, no HDR, no surreal effects, no teal cast, no artificial grain. Understated natural colours, deep shadows, a few highlights can clip. No text or graphics.
+
+Scene prompts
+
+- **opening** — A glistening, narrow ribbon of clear water trickling naturally off the shallow projecting lip of a single low, weathered, moss-fringed grey granite ledge in a tiny handmade garden stream. A close-up only 40 cm across, viewed from the side almost at water level. The ledge comes in from the right edge, its mossy edge in sharp focus where a thin, uneven veil of water spills to the shallow surface just a few inches below. Place the cascade RIGHT of centre at 68 percent horizontal. Dark olive-green velvety garden bokeh in deep shade, smooth, subdued and uncluttered on the left and centre, a few out-of-focus shafts of late afternoon light high on the right. One delicate fern leaning into the right edge. A tiny quiet moment, as if you could hear it. No large waterfall, no obvious plumbing. Cinematic wide framing, allow wide crop.
+- **home** — A low view of water falling over a single flat stone into a garden pond, with one pink water lily, ferns and a softly blurred chair on the terrace. Use ordinary diffuse morning light, real droplets, natural colour and a single exposure. No HDR, boosted greens or artificial sharpening.
+- **pond** — A single small ivory white water lily with a butter yellow centre just opening between two simple, broad, matte green lily pads, just above the surface of an inky reflective little garden pond. Beautiful diagonal composition. The tip of a petal and golden stamens catch the morning sun at the focal point, subtle authentic reflection just underneath, a few beads of water on the nearest pad. View nearly level with the water from only 35 centimetres away. Deep olive background melts into buttery green bokeh. Soft leaf edges in foreground. Not an exotic lotus, no other flowers.
+- **fountain** — An intimate detail of the top of a small outdoor rustic ribbed dark brown glazed earthenware urn fountain in someone's garden. Seen slightly from above and side. ONLY the uppermost quarter of the vessel, cropped by bottom of frame. A tiny bubbling dome of water barely 3cm high in the centre of the water-filled bowl, gentle concentric ripples wetting the thin circular rim, a single rivulet trickling over its side catches the sunlight. A few wet glints. Beautiful simple tactile surface of the handmade pot. Background completely out of focus, warm green and honey evening bokeh, soft sunlight and a shadow of a leaf. No surrounding scene, no jets.
+- **koi** — Intimate quiet, tight close-up on a single actual Japanese Kohaku koi fish passing just below the gently rippling surface of a planted garden pond. Viewed diagonally from above. Its head emerges visually from deep cool shadow into a soft pool of light, a small irregular vermilion patch on an ivory white head, eye and short fine barbels in focus near centre-right, harmlessly curious, closed mouth, anatomically exact. Soft watery distortion. Body trailing off out of focus to the left behind the soft reflection of a branch, a blurred sliver of green sedge in the near corner. Rest of frame is velvety, near black olive water, with a few abstract silvery light reflections. No other fish, avoid oversaturated orange or busy patterns.
+- **closing** — The owner chose a low viewpoint from the pond towards a terrace. Two stone fountains and a red and white koi are in focus, with an older woman having coffee in the background. ImageGen created a fresh composition in overcast daylight. Follow the [photography guide](PHOTOGRAPHY-STYLE.md) for all future images.
+
+> A candid Swedish garden, seen across a small pond towards the terrace. Focus on the two bubbling stone columns at the right and the ripples below them. Place one red and white koi just under the surface beside the lily pads. In the soft background on the left an older woman sits at her table with coffee. Ordinary overcast daylight, neutral colours, a single exposure, deep shadows. No HDR, tone mapping, enhanced local contrast, sharpening, golden glow or artificial lighting.
+
 ## 25 October 2026: Swim together waterfall direction
 
 Owner requested the same illustration with the connecting waterfall returning from the planted

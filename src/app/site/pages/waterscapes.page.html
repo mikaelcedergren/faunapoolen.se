@@ -1,87 +1,121 @@
-<fp-site-shell>
+<fp-site-shell [showInvitation]="false" [enquiryTarget]="gardenEnquiryHref">
   <cx-hero
     [underMasthead]="true"
     align="center"
     [parallax]="true"
-    [overlayOpacity]="45"
+    [overlayOpacity]="56"
     headingClass="cx-font-regular"
-    [heading]="copy.waterscapes.title"
+    [heading]="garden.title"
     layout="cover"
   >
-    <p body>{{ copy.waterscapes.ingress }}</p>
-    <cx-button
-      actions
-      [text]="copy.start"
-      mood="primary"
-      size="large"
-      [href]="configureHref + '?service=pond'"
-    />
+    <p body>{{ garden.intro }}</p>
+    <cx-stack actions gap="sm" align="center">
+      <cx-button
+        [text]="garden.contact"
+        mood="primary"
+        size="large"
+        [href]="gardenEnquiryHref"
+        appendIcon="arrow-right"
+      />
+      <p class="fp-body cx-text-muted">{{ reassurance }}</p>
+    </cx-stack>
     <img
       media
-      [src]="images.waterscape"
-      [alt]="editorial.waterscapeAlt"
-      width="1672"
-      height="941"
+      [src]="garden.opening.src"
+      [srcset]="garden.opening.srcset"
+      sizes="100vw"
+      [alt]="garden.opening.alt"
+      width="1536"
+      height="1024"
       fetchpriority="high"
     />
   </cx-hero>
-  <fp-certification-strip afterHero />
-  <section class="cx-bg-surface-alt" aria-labelledby="water-types-title">
-    <div class="cx-container fp-section">
-      <cx-stack gap="xl">
-        <h2 id="water-types-title" class="fp-heading cx-font-serif cx-font-regular">
-          {{ copy.waterscapes.typesTitle }}
-        </h2>
-        <cx-grid [columns]="3" [columnsMobile]="1" gap="xl">
-          @for (item of waterTypes; track item.id) {
-            <cx-stack gap="lg" align="start" justify="between">
-              <cx-stack gap="lg">
-                <img
-                  class="fp-guidance-photo"
-                  [src]="item.image"
-                  [alt]="item.alt"
-                  width="1536"
-                  height="1024"
-                  loading="lazy"
-                />
-                <cx-stack gap="sm">
-                  <h3 class="cx-text-title-2 cx-font-serif cx-font-regular">{{ item.title }}</h3>
-                  <p class="cx-editorial">{{ item.body }}</p>
-                  <p class="cx-editorial">{{ item.detail }}</p>
-                </cx-stack>
-              </cx-stack>
-              <cx-button
-                [text]="editorial.discussService"
-                [href]="configureHref + '?service=' + item.service"
-                appendIcon="arrow-right"
-              />
+
+  <div class="cx-container fp-section">
+    <cx-stack gap="2xl">
+      @for (feature of garden.features; track feature.id; let reverse = $odd) {
+        <section
+          class="fp-feature"
+          [class.fp-feature--reversed]="reverse"
+          [attr.aria-labelledby]="'garden-' + feature.id"
+        >
+          <img
+            class="fp-photo"
+            [src]="feature.image.src"
+            [srcset]="feature.image.srcset"
+            sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 600px"
+            [alt]="feature.image.alt"
+            width="1536"
+            height="1024"
+            loading="lazy"
+          />
+          <cx-stack gap="lg" align="start">
+            <cx-stack gap="sm">
+              <p class="fp-case-label">{{ feature.label }}</p>
+              <h2 [id]="'garden-' + feature.id" class="fp-heading cx-font-serif cx-font-regular">
+                {{ feature.title }}
+              </h2>
             </cx-stack>
-          }
-        </cx-grid>
+            <p class="cx-editorial">{{ feature.body }}</p>
+          </cx-stack>
+        </section>
+      }
+    </cx-stack>
+  </div>
+
+  <fp-process [heading]="garden.plan" [steps]="garden.steps" [image]="garden.processImage" />
+
+  <section class="cx-container fp-section" aria-labelledby="garden-faq">
+    <cx-stack gap="xl">
+      <h2 id="garden-faq" class="fp-heading cx-font-serif cx-font-regular">
+        {{ garden.questions }}
+      </h2>
+      <cx-list>
+        @for (item of garden.faq; track item.id) {
+          <cx-list-item [itemId]="item.id" [heading]="item.question" [expandable]="true">
+            {{ item.answer }}
+          </cx-list-item>
+        }
+      </cx-list>
+    </cx-stack>
+  </section>
+
+  <section class="cx-container fp-section" aria-labelledby="garden-contact">
+    <div class="fp-feature fp-feature--wide-image">
+      <img
+        class="fp-photo"
+        [src]="garden.terrace.src"
+        [srcset]="garden.terrace.srcset"
+        sizes="(max-width: 767px) 100vw, (max-width: 1279px) 60vw, 736px"
+        [alt]="garden.terrace.alt"
+        width="1536"
+        height="1024"
+        loading="lazy"
+      />
+      <cx-stack gap="lg" align="start">
+        <h2 id="garden-contact" class="fp-heading cx-font-serif cx-font-regular">
+          {{ garden.closing }}
+        </h2>
+        <div class="cx-editorial">
+          <p>{{ garden.closingBody }}</p>
+          <p>{{ garden.closingLine }}</p>
+        </div>
       </cx-stack>
     </div>
   </section>
-  <div class="cx-container fp-section">
-    <section aria-labelledby="waterscape-method-title">
-      <cx-grid [columns]="2" [columnsMobile]="1" gap="2xl" [align]="'center'">
-        <cx-image
-          class="cx-w-full"
-          [image]="{
-            src: images.detail,
-            alt: ui.water_ripples_wet_stone_and_reeds_in_close_detail,
-            loading: 'lazy',
-            intrinsicWidth: 1536,
-            intrinsicHeight: 1024,
-            borderRadius: 'large',
-          }"
-        />
-        <div class="cx-editorial">
-          <h2 id="waterscape-method-title" class="fp-heading cx-font-regular">
-            {{ copy.waterscapes.methodTitle }}
-          </h2>
-          <p>{{ copy.waterscapes.methodBody }}</p>
-        </div>
-      </cx-grid>
-    </section>
-  </div>
+  <section
+    id="consultation"
+    class="cx-container fp-section fp-enquiry cx-scroll-target"
+    aria-labelledby="garden-enquiry-title"
+  >
+    <div class="cx-editorial fp-enquiry-intro">
+      <h2 id="garden-enquiry-title" class="fp-heading cx-font-serif cx-font-regular">
+        {{ garden.invitation }}
+      </h2>
+      <p>{{ garden.invitationBody }}</p>
+      <p>{{ followUp }}</p>
+      <fp-direct-contact />
+    </div>
+    <fp-enquiry-form compact />
+  </section>
 </fp-site-shell>

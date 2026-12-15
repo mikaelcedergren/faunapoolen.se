@@ -117,8 +117,8 @@ test('English footer retains primary navigation and adds useful information link
   expect(headerLinks.map((link) => link.href)).toEqual([
     '/en/',
     '/en/nature-pools/',
-    '/en/nature-pools/pricing/',
     '/en/waterscapes/',
+    '/en/nature-pools/pricing/',
     '/en/blog/',
     '/en/about/',
   ]);
@@ -140,6 +140,7 @@ test('English footer retains primary navigation and adds useful information link
     footer.getByRole('link', { name: 'Request a consultation', exact: true }),
   ).toHaveAttribute('href', '/en/configure/');
   await expect(footer.locator('a[href^="tel:"]')).toHaveAttribute('href', 'tel:+46735406757');
+  await expect(footer.locator('a[href^="tel:"]')).toHaveText('+46 73 540 67 57');
   await expect(
     footer.getByRole('button', { name: 'Language: English', exact: true }),
   ).toBeVisible();

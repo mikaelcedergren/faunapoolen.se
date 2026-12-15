@@ -295,6 +295,7 @@
       @if (measurement.available() || marketing.available()) {
         <cx-cookie-notice
           [purposes]="measurement.purposes()"
+          [initiallyChecked]="measurement.localPreview"
           policy="opt-in"
           policyHref="/en/cookies/"
           statisticsProvider="Google Analytics"

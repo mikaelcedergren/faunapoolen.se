@@ -8,7 +8,7 @@ for (const slug of FOOTBALL_LANDING_SLUGS) {
   test(`${slug} is an isolated English campaign with complete assets`, async ({ page }) => {
     const path = `/en/landing/football/${slug}/`;
     expect((await page.goto(path))?.status()).toBe(200);
-    await page.getByRole('button', { name: 'Reject', exact: true }).click();
+    await page.getByRole('button', { name: 'Reject all', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
@@ -60,7 +60,7 @@ test('football enquiries validate, retry safely and retain campaign context in t
 }) => {
   const path = '/en/landing/football/ceos/';
   await page.goto(path + '?utm_source=synthetic&package=summer');
-  await page.getByRole('button', { name: 'Reject', exact: true }).click();
+  await page.getByRole('button', { name: 'Reject all', exact: true }).click();
   const submit = page.getByRole('button', { name: 'Request a discovery call', exact: true });
   await submit.click();
   await expect(page.getByText('Enter your name.', { exact: true })).toBeVisible();

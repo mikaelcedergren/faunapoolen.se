@@ -173,6 +173,36 @@ test('every canonical page is reachable from its language homepage through initi
   }
 });
 for (const locale of PUBLIC_LANGUAGES) {
+  test(`${locale}: Water gardens is reachable from the menu and one homepage feature`, () => {
+    const { home, waterscapes } = PUBLIC_PAGES[locale];
+    const homepage = read(pathFile(home));
+    const gardenLinks = (node) =>
+      walk(node.children, (n) => n.name === 'a' && attr(n, 'href') === waterscapes);
+    const menu = walk(homepage, (n) => n.name === 'cx-masthead')[0];
+    const main = walk(homepage, (n) => n.name === 'main')[0];
+    assert.ok(
+      gardenLinks(menu).some(
+        (a) => plain(a.children) === translations[locale]['site.copy.nav.waterscapes'],
+      ),
+    );
+    assert.equal(gardenLinks(main).length, 1);
+    const page = read(pathFile(waterscapes));
+    const panels = walk(page, (n) => n.name === 'cx-list-item');
+    const answers = ['price', 'space', 'care', 'winter', 'fish'].map(
+      (key) => translations[locale][`site.waterGarden.${key}.answer`],
+    );
+    answers.push(translations[locale]['site.waterscapes.rainwater.body']);
+    for (const answer of answers) {
+      assert.ok(
+        panels.some((panel) => plain(panel.children).includes(answer)),
+        'FAQ answer is readable before JavaScript',
+      );
+    }
+    assert.equal(
+      plain(walk(page, (n) => n.name === 'h1')[0].children),
+      translations[locale]['site.waterGarden.title'],
+    );
+  });
   for (const [page, path] of Object.entries(PUBLIC_PAGES[locale])) {
     test(`${locale}: ${page} uses English page slugs and localized SEO before JavaScript`, () => {
       const nodes = read(pathFile(path));
@@ -404,6 +434,17 @@ for (const path of PUBLIC_CANONICAL_PATHS) {
       assert.equal(meta('article:modified_time'), undefined);
     }
     const service = data['@graph'].find((node) => node['@type'] === 'Service');
+    if (path.endsWith('/waterscapes/')) {
+      assert.ok(service);
+      assert.equal(service.url, canonical);
+      assert.equal(
+        service.name,
+        translations[publicLanguageFromPath(path)]['site.copy.nav.waterscapes'],
+      );
+      assert.equal(service.image, image.href);
+      assert.deepEqual(service.areaServed, organization.areaServed);
+      assert.ok(page.dateModified);
+    }
     if (service) {
       assert.equal(service.mainEntityOfPage['@id'], page['@id']);
       assert.equal(service.provider['@id'], organization['@id']);

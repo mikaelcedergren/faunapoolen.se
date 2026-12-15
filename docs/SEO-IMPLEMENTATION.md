@@ -23,10 +23,14 @@ The shared public catalogue owns **288 canonical paths**: fourteen commercial/in
 | Prices and the three packages  | `/nature-pools/pricing/`                                                                              |
 | Regional service detail        | `/nature-pools/skane/`, `/nature-pools/halland/`, `/nature-pools/blekinge/`, `/nature-pools/smaland/` |
 | Gotland case                   | `/projects/gotland/`                                                                                  |
-| Other water features           | `/waterscapes/`                                                                                       |
+| Water gardens                  | `/waterscapes/`                                                                                       |
 | Company, questions and cookies | `/about/`, `/faq/`, `/cookies/`                                                                       |
 | Enquiry                        | `/configure/`                                                                                         |
 | Guides                         | `/blog/` and preserved/new literal `.html` article paths                                              |
+
+Water gardens keeps the existing `/waterscapes/` path in all eight languages. The menu and homepage link directly to the local page. Its HTML includes the six answers even with the panels closed. The localized Service links the page, image, provider and service area. Update the authored modification date in `site.routes.ts` for substantive changes so the sitemap reflects the content.
+
+The Water gardens header and footer lead to the compact consultation form on the same page. Water gardens is selected by default. A specific service such as `?service=koi` takes precedence and follows a language change. The canonical URL excludes query parameters and fragments. The paid-visit browser check verifies the confirmed enquiry and excludes personal details and campaign strings from measurement.
 
 The Projects overview has been removed. Its former addresses redirect directly to the localized Gotland case, which remains linked from the start page. Header and footer include Prices. The footer also links to the localized questions-and-answers and cookie-information pages; Cookie settings remains a separate consent action. The footer retains the shared language selector, logo and contact details. The nature-pool page's location FAQ links to all four regional planning guides in its own language.
 
@@ -87,16 +91,17 @@ account settings and local assertions alone do not establish live transport corr
 See [Google’s page-view guidance](https://developers.google.com/analytics/devguides/collection/ga4/views).
 
 There are no analytics requests, analytics cookies or visit-context storage before the visitor
-allows statistics. Statistics consent never enables advertising. A compact, non-modal framework
-popover starts with a compact purpose summary and directly available Reject and Accept
-actions. The updated notice offers available Statistics and Marketing controls, selected for an
-unset preference, followed only by Reject and Accept. Accept saves the displayed choices; no
-tracking starts merely because a control is selected. Saved refusals remain deselected when
-settings reopen. Provider-neutral marketing copy keeps the notice short; provider disclosures
-remain on the cookie details page linked from the footer. Statistics and marketing remain separate consent purposes in development and production.
+allows statistics. Statistics consent never enables advertising. The notice offers
+Reject all, Accept all and Settings. Opening Settings shows the saved choices for Statistics
+and Marketing. On loopback hosts only, the preview shows unanswered options as checked in
+Settings. On the public host, unanswered options start unchecked. Opening Settings never
+grants consent and previously saved refusals remain unchecked everywhere. Save choices
+applies individual selections. Back discards unsaved edits and returns to the notice or page.
+The cookie details page linked from the footer identifies the providers in all eight languages.
+
 Choices persist across public pages and locales. Cookie settings in every public footer reopens
-the notice; Reject withdraws consent immediately. Closing reopened settings preserves the saved
-choice. Localized `/cookies/` pages explain the active purpose, storage, lifetimes and withdrawal.
+the individual choices. Reject all withdraws consent immediately. Localized `/cookies/` pages
+explain the active purposes, storage, lifetimes and withdrawal.
 Enquiries work when optional cookies are declined.
 
 | Event                     | Meaning                                                            |

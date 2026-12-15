@@ -124,7 +124,7 @@ for (const pool of [
     await page.goto('/nature-pools/pricing/');
     await page
       .getByRole('region', { name: 'Cookieinställningar' })
-      .getByRole('button', { name: 'Avvisa', exact: true })
+      .getByRole('button', { name: 'Avvisa alla', exact: true })
       .click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vad kostar en naturpool?');
     const cards = page.locator('#packages article');
@@ -204,7 +204,7 @@ for (const [slug, name] of [
     await page.goto(`/nature-pools/${slug}/`);
     await page
       .getByRole('region', { name: 'Cookieinställningar' })
-      .getByRole('button', { name: 'Avvisa', exact: true })
+      .getByRole('button', { name: 'Avvisa alla', exact: true })
       .click();
     await expect(page.getByRole('heading', { level: 1 })).toContainText(name);
     const planning = page.locator('section[aria-labelledby="region-planning-title"]');
@@ -339,13 +339,14 @@ test('statistics stays off when only marketing is accepted', async ({ page }) =>
   await page.goto('/en/configure/?package=glade&gclid=synthetic-private-click');
   await expect(page.locator('form textarea')).toBeEnabled();
   const panel = page.getByRole('region', { name: 'Cookie settings' });
+  await panel.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(panel.getByRole('checkbox')).toHaveCount(2);
-  await expect(panel.getByRole('button')).toHaveCount(2);
+  await expect(panel.getByRole('button')).toHaveCount(3);
   expect(events).toEqual([]);
   expect(marketing).toEqual([]);
-  await expect(panel.getByRole('checkbox', { name: 'Statistics', exact: true })).not.toBeChecked();
-  await panel.getByRole('checkbox', { name: 'Marketing', exact: true }).check();
-  await panel.getByRole('button', { name: 'Accept', exact: true }).click();
+  await expect(panel.getByRole('checkbox', { checked: true })).toHaveCount(2);
+  await panel.getByRole('checkbox', { name: 'Statistics', exact: true }).uncheck();
+  await panel.getByRole('button', { name: 'Save choices', exact: true }).click();
   await expect.poll(() => marketing.length).toBe(1);
   await page.locator('form textarea').fill('Synthetic private enquiry text');
   await page.goto('/da/configure/');
@@ -376,9 +377,10 @@ test('statistics consent persists, excludes private context, and stops after wit
   const panel = page.getByRole('region', { name: 'Cookie settings' });
   expect(events).toEqual([]);
   expect(await page.evaluate(() => sessionStorage.getItem('fp-analytics-visit'))).toBeNull();
-  await panel.getByRole('checkbox', { name: 'Statistics', exact: true }).check();
-  await expect(panel.getByRole('checkbox', { name: 'Marketing', exact: true })).not.toBeChecked();
-  await panel.getByRole('button', { name: 'Accept', exact: true }).click();
+  await panel.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(panel.getByRole('checkbox', { checked: true })).toHaveCount(2);
+  await panel.getByRole('checkbox', { name: 'Marketing', exact: true }).uncheck();
+  await panel.getByRole('button', { name: 'Save choices', exact: true }).click();
   await expect.poll(() => events.filter((event) => event.name === 'page_view').length).toBe(1);
   expect(events[0]).toMatchObject({
     page_location: 'https://faunapoolen.se/en/configure/',
@@ -398,7 +400,7 @@ test('statistics consent persists, excludes private context, and stops after wit
     { name: '_ga_E1BFSP43WZ', value: 'synthetic-session', url: new URL('/', page.url()).href },
   ]);
   await panel.getByRole('checkbox', { name: 'Statistics', exact: true }).uncheck();
-  await panel.getByRole('button', { name: 'Accept', exact: true }).click();
+  await panel.getByRole('button', { name: 'Save choices', exact: true }).click();
   await expect
     .poll(async () =>
       (await page.context().cookies()).filter((cookie) => /^_ga(?:_|$)/.test(cookie.name)),
@@ -413,6 +415,44 @@ test('statistics consent persists, excludes private context, and stops after wit
   expect(external).toEqual([]);
 });
 
+test('a paid Water gardens visit stays on the page and records one confirmed lead', async ({
+  page,
+}) => {
+  const events = await captureMeasurement(page);
+  const marketing = await captureMarketing(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/en/waterscapes/?utm_medium=paid_social&utm_campaign=synthetic-ad');
+  await expect(page.locator('form textarea')).toBeEnabled();
+  await page.getByRole('button', { name: 'Accept all', exact: true }).click();
+  await page.locator('cx-masthead a[href$="#consultation"]').click();
+  await expect(page.locator('input[name="name"]')).toBeFocused();
+  await expect(page.getByRole('combobox')).toContainText('Water gardens');
+  await expect(page).toHaveURL(
+    /waterscapes\/?\?utm_medium=paid_social&utm_campaign=synthetic-ad#consultation$/,
+  );
+  const submit = page.locator('form button[type="submit"]');
+  await submit.click();
+  await expect(page.locator('input[name="name"]')).toBeFocused();
+  expect(events.filter((event) => event.name === 'generate_lead')).toHaveLength(0);
+  await page.locator('input[name="name"]').fill('Synthetic visitor');
+  await page.locator('input[type="email"]').fill('ad-test@example.test');
+  await page.locator('input[name="postal-code"]').fill('Synthetic garden');
+  await submit.click();
+  await expect(page.getByText('Your enquiry has been received', { exact: true })).toBeInViewport();
+  await expect.poll(() => events.filter((event) => event.name === 'generate_lead').length).toBe(1);
+  expect(events.find((event) => event.name === 'generate_lead')).toMatchObject({
+    source_group: 'paid',
+    landing_path: '/en/waterscapes/',
+    service: 'water-gardens',
+  });
+  expect(marketing.filter((event) => event.name === 'Lead')).toEqual([
+    { name: 'Lead', path: '/en/waterscapes/' },
+  ]);
+  expect(JSON.stringify([...events, ...marketing])).not.toMatch(
+    /synthetic-ad|ad-test@example.test|Synthetic visitor|Synthetic garden/,
+  );
+});
+
 test('a lead is measured once after the confirmed retry and never includes contact data', async ({
   page,
 }) => {
@@ -420,11 +460,9 @@ test('a lead is measured once after the confirmed retry and never includes conta
   const marketing = await captureMarketing(page);
   await page.goto('/en/configure/?package=summer&private=synthetic-query-marker');
   await expect(page.locator('form textarea')).toBeEnabled();
-  await page.getByRole('checkbox', { name: 'Statistics', exact: true }).check();
-  await page.getByRole('checkbox', { name: 'Marketing', exact: true }).check();
   await page
     .getByRole('region', { name: 'Cookie settings' })
-    .getByRole('button', { name: 'Accept', exact: true })
+    .getByRole('button', { name: 'Accept all', exact: true })
     .click();
   await page
     .getByRole('textbox', { name: 'Name', exact: true })
@@ -478,9 +516,9 @@ test('a lead is measured once after the confirmed retry and never includes conta
 });
 
 for (const [path, settings, reject, details] of [
-  ['/en/', 'Cookie settings', 'Reject', 'About cookies'],
-  ['/', 'Cookieinställningar', 'Avvisa', 'Om kakor'],
-  ['/da/', 'Cookie settings', 'Reject', 'Om cookies'],
+  ['/en/', 'Cookie settings', 'Reject all', 'About cookies'],
+  ['/', 'Cookieinställningar', 'Avvisa alla', 'Om kakor'],
+  ['/da/', 'Cookie settings', 'Reject all', 'Om cookies'],
 ]) {
   test(`compact cookie notice supports rejection and details at ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
@@ -493,9 +531,31 @@ for (const [path, settings, reject, details] of [
     expect(box!.x + box!.width).toBeLessThanOrEqual(320);
     expect(box!.y + box!.height).toBeLessThanOrEqual(640);
     await expect(notice.getByRole('link')).toHaveAttribute('href', path + 'cookies/');
-    await expect(notice.getByRole('button')).toHaveCount(2);
-    await expect(notice.getByRole('checkbox').nth(0)).not.toBeChecked();
-    await expect(notice.getByRole('checkbox').nth(1)).not.toBeChecked();
+    await expect(notice.getByRole('button')).toHaveCount(3);
+    await expect(notice.getByRole('checkbox')).toHaveCount(0);
+    await expect(
+      notice.getByRole('button', {
+        name: path === '/' ? 'Acceptera alla' : 'Accept all',
+        exact: true,
+      }),
+    ).toBeVisible();
+    const customize = notice.getByRole('button', {
+      name: path === '/' ? 'Inställningar' : 'Settings',
+      exact: true,
+    });
+    const back = notice.getByRole('button', {
+      name: path === '/' ? 'Tillbaka' : 'Back',
+      exact: true,
+    });
+    await customize.click();
+    await expect(notice.getByRole('checkbox', { checked: true })).toHaveCount(2);
+    await notice.getByRole('checkbox').first().uncheck();
+    await back.click();
+    await expect(customize).toBeFocused();
+    await customize.click();
+    await expect(notice.getByRole('checkbox', { checked: true })).toHaveCount(2);
+    expect(await page.evaluate(() => localStorage.getItem('cx-cookie-preferences-v1'))).toBeNull();
+    await back.click();
     await notice.getByRole('button', { name: reject, exact: true }).click();
     await page.locator('footer').getByRole('link', { name: details, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${path}cookies/?$`));
@@ -512,7 +572,9 @@ for (const [path, settings, reject, details] of [
     });
     await settingsButton.click();
     await expect(notice.getByRole('checkbox').first()).toBeFocused();
-    await page.keyboard.press('Escape');
+    await expect(notice.getByRole('checkbox').nth(0)).not.toBeChecked();
+    await expect(notice.getByRole('checkbox').nth(1)).not.toBeChecked();
+    await back.click();
     await expect(notice).toHaveCount(0);
     await expect(settingsButton).toBeFocused();
   });
@@ -522,11 +584,9 @@ test('cookie choices persist between locales and remain reachable on established
   page,
 }) => {
   await page.goto('/en/');
-  await page.getByRole('checkbox', { name: 'Statistics', exact: true }).check();
-  await page.getByRole('checkbox', { name: 'Marketing', exact: true }).check();
   await page
     .getByRole('region', { name: 'Cookie settings' })
-    .getByRole('button', { name: 'Accept', exact: true })
+    .getByRole('button', { name: 'Accept all', exact: true })
     .click();
   await page.goto('/blog/posts/build-your-own-nature-pool.html');
   const settings = page
@@ -537,9 +597,12 @@ test('cookie choices persist between locales and remain reachable on established
     0,
   );
   await settings.click();
+  const choices = page.getByRole('region', { name: 'Cookieinställningar' }).getByRole('checkbox');
+  await expect(choices.nth(0)).toBeChecked();
+  await expect(choices.nth(1)).toBeChecked();
   await page
     .getByRole('region', { name: 'Cookieinställningar', exact: true })
-    .getByRole('button', { name: 'Avvisa', exact: true })
+    .getByRole('button', { name: 'Avvisa alla', exact: true })
     .click();
   await expect(settings).toBeFocused();
   await page.goto('/da/');
@@ -578,11 +641,12 @@ test('marketing has independent consent, persists across locales, and stops afte
   });
   await page.goto('/en/cookies/');
   const panel = page.getByRole('region', { name: 'Cookie settings' });
+  await panel.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(panel.getByRole('checkbox')).toHaveCount(2);
-  await expect(panel.getByRole('button')).toHaveCount(2);
+  await expect(panel.getByRole('button')).toHaveCount(3);
+  await expect(panel.getByRole('checkbox', { checked: true })).toHaveCount(2);
   expect(marketing).toEqual([]);
-  await panel.getByRole('checkbox', { name: 'Marketing', exact: true }).check();
-  await panel.getByRole('button', { name: 'Accept', exact: true }).click();
+  await panel.getByRole('button', { name: 'Save choices', exact: true }).click();
   await expect.poll(() => marketing.length).toBe(1);
   const statisticsCount = statistics.length;
   await page.goto('/da/configure/?private=synthetic-marker');
@@ -597,7 +661,7 @@ test('marketing has independent consent, persists across locales, and stops afte
     { name: '_fbp', value: 'synthetic-browser', url: new URL('/', page.url()).href },
     { name: '_fbc', value: 'synthetic-click', url: new URL('/', page.url()).href },
   ]);
-  await panel.getByRole('button', { name: 'Reject', exact: true }).click();
+  await panel.getByRole('button', { name: 'Reject all', exact: true }).click();
   await expect
     .poll(async () =>
       (await page.context().cookies()).filter((cookie) => /^_fb[pc]$/.test(cookie.name)),
@@ -619,7 +683,7 @@ test('rejection never grants marketing and private routes never emit Meta events
   const marketing = await captureMarketing(page);
   await page.goto('/en/cookies/');
   const panel = page.getByRole('region', { name: 'Cookie settings' });
-  await panel.getByRole('button', { name: 'Reject', exact: true }).click();
+  await panel.getByRole('button', { name: 'Reject all', exact: true }).click();
   expect(
     await page.evaluate(
       () => JSON.parse(localStorage.getItem('cx-cookie-preferences-v1') ?? '{}').marketing,
@@ -629,7 +693,7 @@ test('rejection never grants marketing and private routes never emit Meta events
   await page.locator('footer').getByRole('link', { name: 'Cookie settings', exact: true }).click();
   await expect(panel.getByRole('checkbox', { name: 'Marketing', exact: true })).not.toBeChecked();
   await panel.getByRole('checkbox', { name: 'Marketing', exact: true }).check();
-  await panel.getByRole('button', { name: 'Accept', exact: true }).click();
+  await panel.getByRole('button', { name: 'Save choices', exact: true }).click();
   await expect.poll(() => marketing.length).toBe(1);
   const redirect = await page.request.get('/en/admin/', { maxRedirects: 0 });
   expect(redirect.status()).toBe(302);
@@ -639,11 +703,9 @@ test('rejection never grants marketing and private routes never emit Meta events
 test('withdrawal in another tab stops marketing in the current page', async ({ page, context }) => {
   const marketing = await captureMarketing(page);
   await page.goto('/en/configure/');
-  await page.getByRole('checkbox', { name: 'Statistics', exact: true }).check();
-  await page.getByRole('checkbox', { name: 'Marketing', exact: true }).check();
   await page
     .getByRole('region', { name: 'Cookie settings' })
-    .getByRole('button', { name: 'Accept', exact: true })
+    .getByRole('button', { name: 'Accept all', exact: true })
     .click();
   await expect.poll(() => marketing.length).toBe(1);
   const second = await context.newPage();
@@ -654,7 +716,7 @@ test('withdrawal in another tab stops marketing in the current page', async ({ p
     .click();
   await second
     .getByRole('region', { name: 'Cookie settings' })
-    .getByRole('button', { name: 'Reject', exact: true })
+    .getByRole('button', { name: 'Reject all', exact: true })
     .click();
   await expect
     .poll(() =>
@@ -674,8 +736,10 @@ test('withdrawal in another tab stops marketing in the current page', async ({ p
 test('closing reopened cookie settings preserves the saved choice', async ({ page }) => {
   await page.goto('/en/cookies/');
   const panel = page.getByRole('region', { name: 'Cookie settings' });
-  await panel.getByRole('checkbox', { name: 'Marketing', exact: true }).check();
-  await panel.getByRole('button', { name: 'Accept', exact: true }).click();
+  await panel.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(panel.getByRole('checkbox', { checked: true })).toHaveCount(2);
+  await panel.getByRole('checkbox', { name: 'Statistics', exact: true }).uncheck();
+  await panel.getByRole('button', { name: 'Save choices', exact: true }).click();
   await expect(panel).toHaveCount(0);
   const settings = page
     .locator('footer')
@@ -691,7 +755,7 @@ test('closing reopened cookie settings preserves the saved choice', async ({ pag
     ),
   ).toBe(true);
   await settings.click();
-  await panel.getByRole('button', { name: 'Reject', exact: true }).click();
+  await panel.getByRole('button', { name: 'Reject all', exact: true }).click();
   expect(
     await page.evaluate(
       () => JSON.parse(localStorage.getItem('cx-cookie-preferences-v1') ?? '{}').marketing,

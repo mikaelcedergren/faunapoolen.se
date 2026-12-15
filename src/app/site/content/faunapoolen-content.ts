@@ -108,7 +108,7 @@ interface FaunapoolenSiteCopy {
     readonly secondary: string;
     readonly caseBody: string;
     readonly processTitle: string;
-    readonly waterscapeEyebrow: string;
+    readonly waterscapeLink: string;
     readonly waterscapeTitle: string;
     readonly waterscapeBody: string;
   };
@@ -119,14 +119,6 @@ interface FaunapoolenSiteCopy {
     readonly careTitle: string;
     readonly careBody: string;
     readonly carePoints: readonly string[];
-  };
-  readonly waterscapes: {
-    readonly eyebrow: string;
-    readonly title: string;
-    readonly ingress: string;
-    readonly typesTitle: string;
-    readonly methodTitle: string;
-    readonly methodBody: string;
   };
   readonly guides: {
     readonly title: string;
@@ -174,7 +166,7 @@ export const FAUNAPOOLEN_COPY = {
     home: $localize`:@@site.copy.nav.home:Start`,
     naturePools: $localize`:@@site.copy.nav.naturePools:Nature pools`,
     pricing: $localize`:@@site.copy.nav.pricing:Prices`,
-    waterscapes: $localize`:@@site.copy.nav.waterscapes:Waterscapes`,
+    waterscapes: $localize`:@@site.copy.nav.waterscapes:Water gardens`,
     guides: $localize`:@@site.copy.nav.guides:Guides`,
     about: $localize`:@@site.copy.nav.about:About`,
   },
@@ -186,9 +178,9 @@ export const FAUNAPOOLEN_COPY = {
     secondary: $localize`:@@site.copy.home.secondary:See a completed natural pool`,
     caseBody: $localize`:@@site.copy.home.caseBody:We built this nature pool beside Brita’s home on southern Gotland, with natural boulders that connect it to the surrounding garden. Today, it’s a place for her and her grandchildren to swim and spend time together.`,
     processTitle: $localize`:@@site.copy.home.processTitle:From the first idea to your first swim.`,
-    waterscapeEyebrow: $localize`:@@site.copy.home.waterscapeEyebrow:Other waterscapes`,
-    waterscapeTitle: $localize`:@@site.copy.home.waterscapeTitle:A place to pause in your own garden.`,
-    waterscapeBody: $localize`:@@site.copy.home.waterscapeBody:Watch the fish, listen to a stream or settle beside a quiet pond. From long summer evenings to crisp winter mornings, we create water features to enjoy throughout the year, outdoors or from the warmth of home.`,
+    waterscapeLink: $localize`:@@site.copy.home.waterscapeLink:Explore water gardens`,
+    waterscapeTitle: $localize`:@@site.copy.home.waterscapeTitle:A little water changes everything.`,
+    waterscapeBody: $localize`:@@site.copy.home.waterscapeBody:A water lily opens in the morning. Water trickles over stone. Even a small pond or fountain can give you a reason to linger outside.`,
   },
   naturePools: {
     eyebrow: $localize`:@@site.copy.naturePools.eyebrow:Nature pools`,
@@ -201,14 +193,6 @@ export const FAUNAPOOLEN_COPY = {
       $localize`:@@site.copy.naturePools.carePoints.1:Care for the plants and follow the seasonal plan for your system.`,
       $localize`:@@site.copy.naturePools.carePoints.2:We also offer servicing, spring start-up and winter preparation.`,
     ],
-  },
-  waterscapes: {
-    eyebrow: $localize`:@@site.copy.waterscapes.eyebrow:Waterscapes`,
-    title: $localize`:@@site.copy.waterscapes.title:Your own place to slow down.`,
-    ingress: $localize`:@@site.copy.waterscapes.ingress:A pond to spend time beside or a stream within earshot of the terrace. We design and build garden ponds, koi ponds, streams, waterfalls and fountains, with rainwater harvesting options for your garden.`,
-    typesTitle: $localize`:@@site.copy.waterscapes.typesTitle:What would you enjoy coming outside for?`,
-    methodTitle: $localize`:@@site.copy.waterscapes.methodTitle:Designed for your garden. Planned for care.`,
-    methodBody: $localize`:@@site.copy.waterscapes.methodBody:The right choice depends on your space, budget and how much care you want to take on. We plan circulation and filtration, with equipment you can reach for servicing.`,
   },
   guides: {
     title: $localize`:@@site.copy.guides.title:Ideas and guides`,

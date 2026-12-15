@@ -7,6 +7,19 @@ current style authority.
 
 ![Approved photographic reference: a couple sharing a smile beside their nature pool](reference-images/candid-garden-approved.png)
 
+## No HDR in generated photographs
+
+This rule applies to every generated photograph, including edits and background images
+(owner decision, 15 December 2026). Ask for a candid single exposure with ordinary available
+light, restrained colour and natural optical softness. Allow shadows to lose detail and bright
+highlights to wash out. A cloudy afternoon is often a better starting point than golden hour.
+
+Check the result at full size and in its page crop. Reject and regenerate if it looks tone mapped,
+with glowing edges around hair or leaves, evenly bright shadows, exaggerated reflections,
+crunchy textures or a golden rim around every object. Keep the approved subject and framing
+while simplifying the light. The final image must pass this check even when the prompt says
+“no HDR”.
+
 ## Reusable direction
 
 Photograph a real-feeling moment between people enjoying their garden and water. Use the eye of an

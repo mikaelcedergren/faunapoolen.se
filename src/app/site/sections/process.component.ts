@@ -14,8 +14,8 @@ import { FAUNAPOOLEN_COPY, FAUNAPOOLEN_PROCESS } from '../content/faunapoolen-co
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProcessComponent {
-  protected readonly process = FAUNAPOOLEN_PROCESS;
-  protected readonly copy = FAUNAPOOLEN_COPY;
-
-  @Input() steps = this.process;
+  @Input() heading: string = FAUNAPOOLEN_COPY.home.processTitle;
+  @Input() steps: ReadonlyArray<{ number: string; title: string; body: string }> =
+    FAUNAPOOLEN_PROCESS;
+  @Input() image = '/assets/images/faunapoolen/editorial/process-evening.webp';
 }

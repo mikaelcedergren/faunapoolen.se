@@ -1,38 +1,37 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
   CxButtonComponent,
-  CxGridComponent,
   CxHeroComponent,
-  CxImageComponent,
+  CxListComponent,
+  CxListItemComponent,
   CxStackComponent,
 } from '@mikaelcedergren/cx-framework';
-import { FAUNAPOOLEN_IMAGES } from '../content/faunapoolen-brand';
-import { FAUNAPOOLEN_COPY } from '../content/faunapoolen-content';
-import { FAUNAPOOLEN_EDITORIAL } from '../content/faunapoolen-editorial';
-import { WATERSCAPE_TYPES } from '../content/faunapoolen-waterscapes';
-import { SITE_UI } from '../content/site-ui';
-import { CertificationStripComponent } from '../sections/certification-strip.component';
+import { NATURE_POOL_LANDING, POOL_ENQUIRY } from '../content/faunapoolen-landing';
+import { WATER_GARDEN } from '../content/faunapoolen-waterscapes';
+import { DirectContactComponent } from '../sections/direct-contact.component';
+import { EnquiryFormComponent } from '../sections/enquiry-form.component';
+import { ProcessComponent } from '../sections/process.component';
 import { SitePage } from '../site-page';
 import { SiteShellComponent } from '../site-shell.component';
 @Component({
   selector: 'fp-waterscapes-page',
   imports: [
-    CxHeroComponent,
-    CertificationStripComponent,
-    CxStackComponent,
-    CxGridComponent,
     CxButtonComponent,
+    CxHeroComponent,
+    ProcessComponent,
+    DirectContactComponent,
+    EnquiryFormComponent,
+    CxStackComponent,
     SiteShellComponent,
-    CxImageComponent,
+    CxListComponent,
+    CxListItemComponent,
   ],
   templateUrl: './waterscapes.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WaterscapesPage extends SitePage {
-  protected readonly images = FAUNAPOOLEN_IMAGES;
-  protected readonly editorial = FAUNAPOOLEN_EDITORIAL;
-  protected readonly ui = SITE_UI;
-  protected readonly copy = FAUNAPOOLEN_COPY;
-
-  protected readonly waterTypes = WATERSCAPE_TYPES;
+  protected readonly garden = WATER_GARDEN;
+  protected readonly gardenEnquiryHref = this.routeFor('waterscapes') + '#consultation';
+  protected readonly reassurance = NATURE_POOL_LANDING.reassurance;
+  protected readonly followUp = POOL_ENQUIRY.followUp;
 }

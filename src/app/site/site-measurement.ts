@@ -63,6 +63,9 @@ function visitSource(location: Location, referrer: string): SourceGroup {
 export class SiteMeasurement {
   private readonly marketing = inject(SiteMarketing);
   private readonly document = inject(DOCUMENT);
+  readonly localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(
+    this.document.defaultView?.location.hostname ?? '',
+  );
   readonly preference = signal<Preference>('unset');
   readonly available = signal(false);
   readonly purposes = computed<CxCookiePurposes>(() => {
@@ -81,8 +84,7 @@ export class SiteMeasurement {
     this.initialized = true;
     const hostname = this.document.defaultView.location.hostname;
     this.available.set(
-      ['localhost', '127.0.0.1', '[::1]'].includes(hostname) ||
-        (GOOGLE_COLLECTION_REVIEWED && hostname === 'faunapoolen.se'),
+      this.localPreview || (GOOGLE_COLLECTION_REVIEWED && hostname === 'faunapoolen.se'),
     );
     try {
       const storage = this.document.defaultView.localStorage;

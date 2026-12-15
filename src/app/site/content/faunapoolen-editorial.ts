@@ -1,11 +1,12 @@
+import { FAUNAPOOLEN_COPY } from './faunapoolen-content';
+
 /** Buying questions and supporting copy shared by the bilingual page compositions. */
 export const FAUNAPOOLEN_EDITORIAL = {
   heroAlt: $localize`:@@site.editorial.heroAlt:Concept image: a couple enjoying a nature pool at dusk, with warm garden lights.`,
   naturePoolHeroAlt: $localize`:@@site.editorial.naturePoolHeroAlt:Concept image: illuminated stone steps lead into a nature pool at dusk, with warm garden lights reflected in the water.`,
   architectureAlt: $localize`:@@site.editorial.architectureAlt:Concept image: a view from a timber house towards water and woodland.`,
   poolDesignAlt: $localize`:@@site.editorial.poolDesignAlt:Concept illustration: a nature pool design transitioning from a line drawing to a garden with water, planting and a deck.`,
-  waterscapeAlt: $localize`:@@site.editorial.waterscapeAlt:Concept image: a garden pond at dusk, with planting and warm lights reflected in the water.`,
-  waterscapePauseAlt: $localize`:@@site.editorial.waterscapePauseAlt:A small waterfall, winding stream, planted pond and bubbling stone fountain in a leafy garden.`,
+  waterscapePauseAlt: $localize`:@@site.editorial.waterscapePauseAlt:A small waterfall ripples the surface of a garden pond beside a pink water lily.`,
   responsibility: $localize`:@@site.editorial.responsibility:From design to construction and care. Faunapoolen brings your project together.`,
   trustExpertise: $localize`:@@site.editorial.trustExpertise:Aquascape™ expertise since 1991`,
   trustStandards: $localize`:@@site.editorial.trustStandards:Over 100,000 installations worldwide`,
@@ -30,7 +31,6 @@ export const FAUNAPOOLEN_EDITORIAL = {
   certificationMeaning: $localize`:@@site.editorial.certificationMeaning:What the certification means`,
   technologyResponsibility: $localize`:@@site.editorial.technologyResponsibility:The technology comes from Aquascape™. We select and adapt the system for your site, and show you how to care for it.`,
   priceScope: $localize`:@@site.editorial.priceScope:Indicative starting prices exclude VAT and shipping. Ground conditions, access and the homeowner’s choices affect the quotation, which sets out the work and materials included.`,
-  discussService: $localize`:@@site.editorial.discussService:Ask us about this`,
   service: $localize`:@@site.editorial.service:What are you interested in?`,
   unknown: $localize`:@@site.editorial.unknown:Not decided yet`,
   servicePrice: $localize`:@@site.editorial.servicePrice:We’ll assess the cost together`,
@@ -63,6 +63,7 @@ export const FAUNAPOOLEN_SERVICES = [
     name: $localize`:@@site.services.unsure.name:Not decided yet`,
   },
   { id: 'pool', name: $localize`:@@site.services.pool.name:Nature pool` },
+  { id: 'water-gardens', name: FAUNAPOOLEN_COPY.nav.waterscapes },
   { id: 'pond', name: $localize`:@@site.services.pond.name:Garden pond` },
   { id: 'koi', name: $localize`:@@site.services.koi.name:Koi pond` },
   {

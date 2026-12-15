@@ -44,7 +44,7 @@ importers:
         version: 22.2.2(6058c5b55b2717e3ac6663a7c2c0798d)
       '@mikaelcedergren/cx-framework':
         specifier: github:mikaelcedergren/cx-framework#main
-        version: https://codeload.github.com/mikaelcedergren/cx-framework/tar.gz/e8961564f9ea2461f9380a9f249121bf751cba9e(14bac9f87e7411291276b15a17165470)
+        version: https://codeload.github.com/mikaelcedergren/cx-framework/tar.gz/0c1bd684519e3c1149054df3db029387e9c42935(14bac9f87e7411291276b15a17165470)
       ag-charts-community:
         specifier: ^13.3.1
         version: 13.3.1
@@ -129,7 +129,7 @@ importers:
     dependencies:
       '@mikaelcedergren/cx-framework':
         specifier: github:mikaelcedergren/cx-framework#main
-        version: https://codeload.github.com/mikaelcedergren/cx-framework/tar.gz/e8961564f9ea2461f9380a9f249121bf751cba9e
+        version: https://codeload.github.com/mikaelcedergren/cx-framework/tar.gz/0c1bd684519e3c1149054df3db029387e9c42935
       compression:
         specifier: ^1.8.1
         version: 1.8.1
@@ -934,9 +934,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@mikaelcedergren/cx-framework@https://codeload.github.com/mikaelcedergren/cx-framework/tar.gz/e8961564f9ea2461f9380a9f249121bf751cba9e':
-    resolution: {gitHosted: true, integrity: sha512-KE2g0dUsihN7yk9RrVP6vLFTSug93VbtqQ7PvZZOKZ9o5RylqlKiALnKP80ScjXES3cwkeD8sqxgP//PeO039Q==, tarball: https://codeload.github.com/mikaelcedergren/cx-framework/tar.gz/e8961564f9ea2461f9380a9f249121bf751cba9e}
-    version: 0.18.7
+  '@mikaelcedergren/cx-framework@https://codeload.github.com/mikaelcedergren/cx-framework/tar.gz/0c1bd684519e3c1149054df3db029387e9c42935':
+    resolution: {gitHosted: true, integrity: sha512-vecMDZ5CY4c2G7+ZapkbhRzuHfoTJfHNvHeSMcpV/KP5enmME2cHO+mfQxE1kjDkiRVOU284rmO9J/9WZvNfOQ==, tarball: https://codeload.github.com/mikaelcedergren/cx-framework/tar.gz/0c1bd684519e3c1149054df3db029387e9c42935}
+    version: 0.18.13
     engines: {node: 26.5.0}
     hasBin: true
     peerDependencies:
@@ -3388,9 +3388,9 @@ snapshots:
   '@lmdb/lmdb-win32-x64@3.5.6':
     optional: true
 
-  '@mikaelcedergren/cx-framework@https://codeload.github.com/mikaelcedergren/cx-framework/tar.gz/e8961564f9ea2461f9380a9f249121bf751cba9e': {}
+  '@mikaelcedergren/cx-framework@https://codeload.github.com/mikaelcedergren/cx-framework/tar.gz/0c1bd684519e3c1149054df3db029387e9c42935': {}
 
-  '@mikaelcedergren/cx-framework@https://codeload.github.com/mikaelcedergren/cx-framework/tar.gz/e8961564f9ea2461f9380a9f249121bf751cba9e(14bac9f87e7411291276b15a17165470)':
+  '@mikaelcedergren/cx-framework@https://codeload.github.com/mikaelcedergren/cx-framework/tar.gz/0c1bd684519e3c1149054df3db029387e9c42935(14bac9f87e7411291276b15a17165470)':
     optionalDependencies:
       '@angular/cdk': 22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(@angular/forms@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(@angular/platform-browser@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2)))(rxjs@7.8.2))(@angular/platform-browser@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2)))(rxjs@7.8.2)
       '@angular/common': 22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2)

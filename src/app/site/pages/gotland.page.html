@@ -41,7 +41,7 @@
         @for (item of gotlandBefore.photos; track item.id) {
           <figure class="cx-figure">
             <img
-              class="cx-rounded-xl"
+              class="fp-photo"
               [src]="item.preview"
               [attr.srcset]="item.preview + ' 600w, ' + item.src + ' 1200w'"
               sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1279px) calc((100vw - 72px) / 2), 578px"
@@ -94,7 +94,7 @@
               [attr.aria-label]="gotlandCopy.enlarge + ': ' + item.alt"
             >
               <img
-                class="cx-w-full cx-rounded-xl"
+                class="cx-w-full fp-photo"
                 [src]="item.preview"
                 [attr.srcset]="
                   item.preview + ' ' + item.width / 2 + 'w, ' + item.src + ' ' + item.width + 'w'

@@ -67,11 +67,13 @@ export class EnquiryFormComponent extends SitePage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly poolEnquiry = POOL_ENQUIRY;
+  private readonly gardenJourney = this.page === 'waterscapes';
   protected readonly poolJourney =
-    this.page === 'nature-pools' ||
-    this.page === 'pricing' ||
-    this.routeSnapshot.queryParamMap.get('service') === 'pool' ||
-    this.packageIds.some((id) => id === this.routeSnapshot.queryParamMap.get('package'));
+    !this.gardenJourney &&
+    (this.page === 'nature-pools' ||
+      this.page === 'pricing' ||
+      this.routeSnapshot.queryParamMap.get('service') === 'pool' ||
+      this.packageIds.some((id) => id === this.routeSnapshot.queryParamMap.get('package')));
   protected readonly measurement = inject(SiteMeasurement);
   protected readonly ready = signal(false);
   private readonly injector = inject(Injector);
@@ -117,11 +119,15 @@ export class EnquiryFormComponent extends SitePage {
     afterNextRender(() => this.ready.set(true));
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       if (this.pendingRequest() || this.submitted()) return;
-      const entryPackage = this.packageIds.find((id) => id === params.get('package'));
+      const entryPackage = this.gardenJourney
+        ? undefined
+        : this.packageIds.find((id) => id === params.get('package'));
       const entryService = this.services.find((item) => item.id === params.get('service'));
       this.packageId.set(entryPackage ?? 'unsure');
       this.serviceId.set(
-        this.poolJourney || entryPackage ? 'pool' : (entryService?.id ?? 'unsure'),
+        this.poolJourney || entryPackage
+          ? 'pool'
+          : (entryService?.id ?? (this.gardenJourney ? 'water-gardens' : 'unsure')),
       );
     });
   }
@@ -143,7 +149,10 @@ export class EnquiryFormComponent extends SitePage {
     void this.router.navigate([], {
       queryParams: {
         package: this.packageId() === 'unsure' ? null : this.packageId(),
-        service: this.serviceId() === 'unsure' ? null : this.serviceId(),
+        service:
+          this.serviceId() === (this.gardenJourney ? 'water-gardens' : 'unsure')
+            ? null
+            : this.serviceId(),
       },
       queryParamsHandling: 'merge',
       replaceUrl: true,

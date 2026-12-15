@@ -2,7 +2,7 @@
   <img
     class="fp-process-scene-media"
     cxParallax
-    src="/assets/images/faunapoolen/editorial/process-evening.webp"
+    [src]="image"
     alt=""
     aria-hidden="true"
     loading="lazy"
@@ -13,7 +13,7 @@
     <section aria-labelledby="process-title">
       <cx-stack gap="xl">
         <h2 id="process-title" class="fp-heading cx-font-serif cx-font-regular">
-          {{ copy.home.processTitle }}
+          {{ heading }}
         </h2>
         <cx-grid [columns]="3" [columnsMobile]="1" gap="2xl">
           @for (item of steps; track item.number) {

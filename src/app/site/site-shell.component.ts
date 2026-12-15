@@ -57,8 +57,8 @@ export class SiteShellComponent extends SitePage implements OnInit {
   protected readonly navItems: CxMastheadItem[] = [
     this.navItem('home', this.copy.nav.home),
     this.navItem('nature-pools', this.copy.nav.naturePools),
-    this.navItem('pricing', this.copy.nav.pricing),
     this.navItem('waterscapes', this.copy.nav.waterscapes),
+    this.navItem('pricing', this.copy.nav.pricing),
     this.navItem('guides', this.copy.nav.guides),
     this.navItem('about', this.copy.nav.about),
   ];
@@ -149,12 +149,16 @@ export class SiteShellComponent extends SitePage implements OnInit {
     if (!browser) return;
     const query = new URLSearchParams(browser.location.search);
     const kept = new URLSearchParams();
-    if (this.page === 'configure' || this.page === 'nature-pools') {
+    if (this.page === 'configure' || this.page === 'nature-pools' || this.page === 'waterscapes') {
       const service = query.get('service');
       const selected = query.get('package');
       if (service && FAUNAPOOLEN_SERVICES.some((item) => item.id === service))
         kept.set('service', service);
-      if (selected && ['glade', 'summer', 'horizon'].includes(selected))
+      if (
+        this.page !== 'waterscapes' &&
+        selected &&
+        ['glade', 'summer', 'horizon'].includes(selected)
+      )
         kept.set('package', selected);
     }
     this.navigationContext.set((kept.size ? '?' + kept.toString() : '') + browser.location.hash);

@@ -12,9 +12,8 @@ export const FAUNAPOOLEN_IMAGES = {
   poolDesign: `${ASSET_ROOT}/editorial/pool-design-concept.webp`,
   detail: `${ASSET_ROOT}/water-touch.webp`,
   evening: `${ASSET_ROOT}/evening-deck.webp`,
-  waterscape: `${ASSET_ROOT}/editorial/waterscapes-evening.webp`,
-  waterscapePause: `${ASSET_ROOT}/editorial/waterscape-pause.webp`,
-  waterscapePauseSmall: `${ASSET_ROOT}/editorial/waterscape-pause-small.webp`,
+  waterscapePause: `${ASSET_ROOT}/editorial/water-garden-home.webp`,
+  waterscapePauseSmall: `${ASSET_ROOT}/editorial/water-garden-home-small.webp`,
 } as const;
 
 /** Supplier imagery and the owner-supplied certification emblem. */

@@ -1,5 +1,5 @@
 import type { Route, Routes } from '@angular/router';
-import type { FaunapoolenPage } from './content/faunapoolen-content';
+import { FAUNAPOOLEN_COPY, type FaunapoolenPage } from './content/faunapoolen-content';
 import { PAGE_SEO } from './content/page-seo';
 import { sitePath } from './site-paths';
 import { activeLanguage, languageBase } from './language';
@@ -35,9 +35,18 @@ function pageRoute(page: Exclude<FaunapoolenPage, 'guide'>): Route {
     ogImageHeight: page === 'gotland' ? 1400 : 1024,
     ogImage:
       'https://faunapoolen.se/assets/images/faunapoolen/' +
-      (page === 'gotland' ? 'gotland/gotland-waterfall.webp' : 'hero-family.webp'),
+      (page === 'gotland'
+        ? 'gotland/gotland-waterfall.webp'
+        : page === 'waterscapes'
+          ? 'editorial/water-garden-opening.webp'
+          : 'hero-family.webp'),
   };
-  if (['nature-pools', 'pricing', 'skane', 'halland', 'blekinge', 'smaland'].includes(page)) {
+  if (page === 'waterscapes') seo.dateModified = '2026-12-15';
+  if (
+    ['nature-pools', 'waterscapes', 'pricing', 'skane', 'halland', 'blekinge', 'smaland'].includes(
+      page,
+    )
+  ) {
     const names: Record<string, string> = {
       skane: 'Skåne',
       halland: 'Halland',
@@ -51,7 +60,11 @@ function pageRoute(page: Exclude<FaunapoolenPage, 'guide'>): Route {
         mainEntityOfPage: { '@id': url + '#webpage' },
         description: seo.description,
         '@id': url + '#service',
-        name: PAGE_SEO[page].title.split(' | ')[0],
+        name:
+          page === 'waterscapes'
+            ? FAUNAPOOLEN_COPY.nav.waterscapes
+            : PAGE_SEO[page].title.split(' | ')[0],
+        ...(page === 'waterscapes' ? { image: seo.ogImage } : {}),
         url,
         provider: { '@id': SITE_ORIGIN + '/#organization' },
         areaServed: names[page]
