@@ -18,8 +18,8 @@ export const PAGE_SEO: Record<PublicPage, { title: string; description: string }
     description: $localize`:@@seo.gotland.description:Photographs and films of the nature pool we built in southern Gotland. Brita shares her experience of the build and family life beside the water.`,
   },
   waterscapes: {
-    title: $localize`:@@seo.waterscapes.title:Water gardens, ponds and fountains – Faunapoolen`,
-    description: $localize`:@@seo.waterscapes.description:We design and build garden ponds, koi ponds, fountains and waterfalls. Book a free first call to find out what suits your garden and budget.`,
+    title: $localize`:@@seo.waterscapes.title:Garden pond and water feature installation – Faunapoolen`,
+    description: $localize`:@@seo.waterscapes.description:We design and build garden ponds, koi ponds, fountains and pondless waterfalls in Sweden and Denmark. Plan yours with a free first call.`,
   },
   guides: {
     title: $localize`:@@seo.guides.title:Nature pool guides: planning, filtration and care | Faunapoolen`,

@@ -7,10 +7,10 @@ function photo(name: string, alt: string) {
 
 export const WATER_GARDEN = {
   title: $localize`:@@site.waterGarden.title:Fall in love with your garden again.`,
-  intro: $localize`:@@site.waterGarden.intro:You’ve put a lot into your garden. What would make you linger there a little longer? We’ll help you find the right spot for a fountain, a small waterfall or a pond you can watch from your favourite chair.`,
+  intro: $localize`:@@site.waterGarden.intro:What would make you linger a little longer? A fountain you can hear from the kitchen, or a pond you can see from your favourite chair? We design and build water features to suit your garden.`,
   contact: $localize`:@@site.waterGarden.contact:Let’s plan your water garden`,
-  plan: $localize`:@@site.waterGarden.plan:From an idea to your favourite spot`,
-  questions: $localize`:@@site.waterGarden.questions:Planning your water garden`,
+  plan: $localize`:@@site.waterGarden.plan:How we design and build your water garden`,
+  questions: $localize`:@@site.waterGarden.questions:Questions about garden ponds and fountains`,
   closing: $localize`:@@site.waterGarden.closing:Imagine coming home to this.`,
   closingBody: $localize`:@@site.waterGarden.closingBody:You come home with a head full of things to do. Then you hear water spilling over stone and catch a flash of red and white as a koi glides past the lilies. You sit down for five minutes.`,
   closingLine: $localize`:@@site.waterGarden.closingLine:Half an hour later, you’re still there.`,
@@ -19,7 +19,7 @@ export const WATER_GARDEN = {
     $localize`:@@site.waterGarden.openingAlt:Water trickles over a mossy stone beside a fern.`,
   ),
   invitation: $localize`:@@site.waterGarden.invitation:Where would water fit in your garden?`,
-  invitationBody: $localize`:@@site.waterGarden.invitationBody:A fountain by the terrace or a pond under the kitchen window? Let’s talk through your ideas and budget on a free first call.`,
+  invitationBody: $localize`:@@site.waterGarden.invitationBody:We build garden ponds across Sweden, including Skåne, Halland, Blekinge and Småland. We also work in Denmark and the rest of the EU. Tell us where your garden is and we’ll talk through your ideas and budget on a free first call.`,
   processImage: '/assets/images/faunapoolen/editorial/aftercare-evening.webp',
   terrace: photo(
     'closing',
@@ -30,7 +30,7 @@ export const WATER_GARDEN = {
       id: 'fountain',
       label: $localize`:@@site.waterGarden.fountain.label:Fountains and waterfalls`,
       title: $localize`:@@site.waterGarden.fountain.title:The sound of water by your terrace`,
-      body: $localize`:@@site.waterGarden.fountain.body:Open the kitchen window and you can hear water spilling over the rim of a glazed urn. Beside your terrace, a pair of bubbling stones makes a softer sound. If you prefer a livelier splash, we can build a short waterfall that disappears into gravel. The water circulates beneath the stones, so you can keep the flower bed around it.`,
+      body: $localize`:@@site.waterGarden.fountain.body:Open the kitchen window and listen to water spilling over the rim of a glazed urn. For a softer sound, we can set a pair of bubbling stones among the flowers. If you like a livelier splash, a pondless waterfall can tumble over rocks and disappear into the gravel at your feet.`,
       image: photo(
         'fountain',
         $localize`:@@site.waterGarden.fountain.alt:Ripples spread to the rim of a glazed fountain urn.`,
@@ -40,7 +40,7 @@ export const WATER_GARDEN = {
       id: 'pond',
       label: $localize`:@@site.waterGarden.pond.label:Garden ponds`,
       title: $localize`:@@site.waterGarden.pond.title:A closer look at garden life`,
-      body: $localize`:@@site.waterGarden.pond.body:A pond gives you something new to notice each time you look out. A water lily unfolds in the morning. By lunchtime a blackbird is bathing in the shallows. We shape the edge around the plants you love and leave a patch of open water to catch the sky, right where you can see it from your favourite chair.`,
+      body: $localize`:@@site.waterGarden.pond.body:A water lily opens in the morning. By lunchtime a blackbird is bathing in the shallows. Even without fish, a garden pond is full of life. We shape the edges around the plants you want to keep and leave enough open water to catch the reflection of the sky.`,
       image: photo(
         'pond',
         $localize`:@@site.waterGarden.pond.alt:A white water lily opens in the morning light.`,
@@ -50,7 +50,7 @@ export const WATER_GARDEN = {
       id: 'koi',
       label: $localize`:@@site.waterGarden.koi.label:Koi ponds`,
       title: $localize`:@@site.waterGarden.koi.title:Get to know each fish`,
-      body: $localize`:@@site.waterGarden.koi.body:Step up to the water and a flash of red and white glides towards you. Before long you know which koi comes first at feeding time and which hangs back in the shade. We leave a clear spot at the edge where you can sit close to the fish. We plan the depth and filtration around your koi and show you how to care for them.`,
+      body: $localize`:@@site.waterGarden.koi.body:Step up to the water and a flash of red and white glides towards you. Soon you know which koi comes first at feeding time and which hangs back in the shade. When we build your koi pond, we leave room for you to sit close to the water and watch the fish.`,
       image: photo(
         'koi',
         $localize`:@@site.waterGarden.koi.alt:A red and white koi glides just below the surface.`,
@@ -77,18 +77,18 @@ export const WATER_GARDEN = {
   faq: [
     {
       id: 'price',
-      question: $localize`:@@site.waterGarden.price.question:What will it cost?`,
-      answer: $localize`:@@site.waterGarden.price.answer:A single fountain usually costs less to install than a pond. The biggest differences come from how much we need to dig, the stone you choose and the filtration you need. We’ll give you a quote for your garden before you decide.`,
+      question: $localize`:@@site.waterGarden.price.question:What does a garden pond cost?`,
+      answer: $localize`:@@site.waterGarden.price.answer:The cost of installing a garden pond depends on how much soil we need to move, which stone you choose and how we filter the water. We’ll talk through the options and give you a quote before you decide.`,
     },
     {
       id: 'space',
-      question: $localize`:@@site.waterGarden.space.question:What fits in a small garden?`,
-      answer: $localize`:@@site.waterGarden.space.answer:A bubbling stone can sit in an existing flower bed. A short waterfall can run into a buried reservoir without an open pond.`,
+      question: $localize`:@@site.waterGarden.space.question:Can I have a pondless waterfall?`,
+      answer: $localize`:@@site.waterGarden.space.answer:Yes. Water flows over the rocks into a hidden reservoir beneath the gravel. A pump sends it back to the top of the waterfall, so you can enjoy the sound of running water without making room for an open pond.`,
     },
     {
       id: 'care',
-      question: $localize`:@@site.waterGarden.care.question:How much care does it need?`,
-      answer: $localize`:@@site.waterGarden.care.answer:For a fountain, clear away leaves, top up the water and check the pump. A pond also needs seasonal plant care. With koi, allow time for feeding and regular water tests.`,
+      question: $localize`:@@site.waterGarden.care.question:Do I have room for a fountain?`,
+      answer: $localize`:@@site.waterGarden.care.answer:Even in a small garden, you can often fit a bubbling stone in a flower bed or a fountain in a glazed pot beside your favourite chair. Leave room to reach the pump, clear away leaves and top up the water.`,
     },
     {
       id: 'winter',
@@ -97,8 +97,8 @@ export const WATER_GARDEN = {
     },
     {
       id: 'fish',
-      question: $localize`:@@site.waterGarden.fish.question:Can I have a pond without fish?`,
-      answer: $localize`:@@site.waterGarden.fish.answer:Yes. We can design the pond around water lilies, shallow edges for visiting birds and a patch of open water to reflect the sky.`,
+      question: $localize`:@@site.waterGarden.fish.question:How big should a koi pond be?`,
+      answer: $localize`:@@site.waterGarden.fish.answer:Start with how many koi you want to keep and how big they’ll grow. We use that to work out how much water they’ll need, then plan the depth and filtration. We’ll show you how to test the water and care for your koi.`,
     },
     {
       id: 'rain',
