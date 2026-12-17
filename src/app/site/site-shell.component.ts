@@ -111,6 +111,7 @@ export class SiteShellComponent extends SitePage implements OnInit {
   }
   protected readonly contactUs = $localize`:@@site.masthead.contactUs:Contact us`;
   protected readonly footerContact = $localize`:@@site.footer.contact:Contact`;
+  protected readonly footerPartOf = $localize`:@@site.footer.partOf:Part of`;
   protected readonly footerCertification = $localize`:@@site.footer.certification:Certified Aquascape Contractor`;
   protected readonly footerGroups = [
     {

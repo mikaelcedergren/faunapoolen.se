@@ -82,6 +82,9 @@
         </cx-stack>
       </div>
       <div class="fp-footer-utilities">
+        <p class="cx-text-muted fp-body-sm">
+          {{ footerPartOf }} <a href="https://aquagroup.se/">Aqua Group</a>
+        </p>
         @if (measurement.available() || marketing.available()) {
           <cx-cookie-notice
             [purposes]="measurement.purposes()"
