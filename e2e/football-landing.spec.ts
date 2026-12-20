@@ -25,9 +25,13 @@ for (const slug of FOOTBALL_LANDING_SLUGS) {
       path: `/tmp/faunapoolen-football-${slug}.png`,
       animations: 'disabled',
     });
-    // The consent component also renders its policy link after rejection.
-    // Keep every campaign link on this page and constrain that exception to the notice itself.
-    const links = await page.locator('a[href]').evaluateAll((items) =>
+    // Only the group attribution and the consent policy may lead away from the campaign.
+    const attribution = 'footer p > a[href="https://aquagroup.se/"]';
+    const group = page.locator(attribution);
+    await expect(group).toHaveCount(1);
+    await expect(group).toBeVisible();
+    await expect(group).toHaveText('Aqua Group');
+    const links = await page.locator(`a[href]:not(${attribution})`).evaluateAll((items) =>
       items.map((item) => ({
         href: item.getAttribute('href')!,
         notice: !!item.closest('cx-cookie-notice'),
