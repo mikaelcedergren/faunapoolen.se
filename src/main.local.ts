@@ -13,6 +13,11 @@ async function start(): Promise<void> {
   if (language === 'pt') loadTranslations((await import('./locale/messages.pt.json')).translations);
   if (language === 'de') loadTranslations((await import('./locale/messages.de.json')).translations);
   if (language === 'pl') loadTranslations((await import('./locale/messages.pl.json')).translations);
+  if (window.location.pathname.startsWith('/proposal/')) {
+    const { previewRoute } = await import('./app/site/proposal/preview');
+    const preview = await previewRoute(window.location);
+    if (preview) (await import('./app/app.routes')).routes.unshift(preview);
+  }
   const { bootstrap } = await import('./bootstrap');
   await bootstrap();
 }

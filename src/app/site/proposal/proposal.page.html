@@ -1,0 +1,313 @@
+<div class="cx-page fp-site" id="start">
+  <cx-masthead
+    [items]="chapters"
+    [chapterNavigation]="true"
+    [frostOnScroll]="true"
+    [overlay]="true"
+    menuAriaLabel="Proposal chapters"
+  >
+    <a brand class="fp-wordmark" [href]="path + '#start'">
+      <img
+        cxMastheadSymbol
+        src="/assets/images/faunapoolen/faunapoolen-logo-square.png"
+        alt=""
+        width="512"
+        height="512"
+      />
+      <span cxMastheadName>Faunapoolen</span>
+    </a>
+    <cx-button
+      actions
+      class="cx-hide-mobile"
+      text="View offer"
+      [href]="path + '#investment'"
+      appendIcon="arrow-down"
+    />
+  </cx-masthead>
+  <main>
+    <cx-hero
+      [heading]="project.heading"
+      headingClass="cx-font-regular"
+      layout="cover"
+      align="center"
+      [underMasthead]="true"
+      [fullHeight]="true"
+      [parallax]="true"
+      parallaxStrength="strong"
+      [overlayOpacity]="40"
+      [fadeBottom]="true"
+    >
+      <p context class="dedication">{{ project.dedication }}</p>
+      <img
+        media
+        [src]="source(project.cover)"
+        [alt]="project.cover.description"
+        fetchpriority="high"
+      />
+      <cx-button
+        actions
+        text="Explore the garden"
+        [transparent]="true"
+        appendIcon="arrow-down"
+        [href]="path + '#design'"
+      />
+    </cx-hero>
+
+    <section id="design" class="cx-scroll-target" aria-labelledby="design-heading">
+      <div class="chapter">
+        <div class="intro" [class.solo]="!project.before">
+          <cx-stack gap="lg" class="cx-reveal-rise">
+            <p class="cx-text-accent">Your garden</p>
+            <h2 class="fp-heading cx-font-serif cx-font-regular" id="design-heading">
+              {{ project.introduction.heading }}
+            </h2>
+            @for (paragraph of project.introduction.paragraphs; track paragraph) {
+              <p class="cx-editorial">{{ paragraph }}</p>
+            }
+          </cx-stack>
+          @if (project.before; as photo) {
+            <ng-container *ngTemplateOutlet="figure; context: { $implicit: photo }" />
+          }
+        </div>
+      </div>
+      <figure class="scene cx-reveal">
+        <img
+          cxParallax
+          cxParallaxStrength="strong"
+          [src]="source(project.cover)"
+          [alt]="project.cover.description"
+          loading="lazy"
+        />
+      </figure>
+      <div class="chapter">
+        <cx-stack gap="2xl">
+          <div class="intro" [class.solo]="!project.design.plan">
+            <cx-stack gap="lg" class="cx-reveal-rise">
+              <h2 class="fp-heading cx-font-serif cx-font-regular">{{ project.design.heading }}</h2>
+              @for (paragraph of project.design.paragraphs; track paragraph) {
+                <p class="cx-editorial">{{ paragraph }}</p>
+              }
+              @if (project.design.note) {
+                <p class="fp-body-sm cx-text-muted">{{ project.design.note }}</p>
+              }
+            </cx-stack>
+            @if (project.design.plan; as photo) {
+              <ng-container *ngTemplateOutlet="figure; context: { $implicit: photo, plan: true }" />
+            }
+          </div>
+          @if (project.design.photos.length) {
+            <cx-grid
+              [columns]="project.design.photos.length === 1 ? 1 : 2"
+              [columnsMobile]="1"
+              gap="lg"
+            >
+              @for (photo of project.design.photos; track photo.file; let i = $index) {
+                <ng-container
+                  *ngTemplateOutlet="
+                    figure;
+                    context: { $implicit: photo, photos: project.design.photos, index: i }
+                  "
+                />
+              }
+            </cx-grid>
+          }
+        </cx-stack>
+      </div>
+    </section>
+
+    @if (project.planting; as planting) {
+      <section id="planting" class="cx-scroll-target fp-band" aria-labelledby="planting-heading">
+        <div class="chapter">
+          <cx-stack gap="xl">
+            <ng-container
+              *ngTemplateOutlet="
+                story;
+                context: { $implicit: planting, id: 'planting', label: 'Planting' }
+              "
+            />
+            @if (planting.photos.length) {
+              <div class="garden">
+                @for (photo of planting.photos; track photo.file; let i = $index) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      figure;
+                      context: { $implicit: photo, photos: planting.photos, index: i }
+                    "
+                  />
+                }
+              </div>
+            }
+            @if (planting.groups.length) {
+              <cx-expansion-panel heading="Full planting list" variant="flat">
+                <cx-grid [columns]="3" [columnsMobile]="1" gap="xl">
+                  @for (group of planting.groups; track group.name) {
+                    <cx-stack gap="md">
+                      <h3 class="cx-text-title-3">{{ group.name }}</h3>
+                      <ul class="plants">
+                        @for (plant of group.plants; track plant) {
+                          <li>{{ plant }}</li>
+                        }
+                      </ul>
+                    </cx-stack>
+                  }
+                </cx-grid>
+              </cx-expansion-panel>
+            }
+          </cx-stack>
+        </div>
+      </section>
+    }
+    @if (project.materials; as materials) {
+      <section id="materials" class="chapter cx-scroll-target" aria-labelledby="materials-heading">
+        <cx-stack gap="xl">
+          <ng-container
+            *ngTemplateOutlet="
+              story;
+              context: { $implicit: materials, id: 'materials', label: 'Materials' }
+            "
+          />
+          @if (materials.photos.length) {
+            <cx-grid
+              [columns]="materials.photos.length === 1 ? 1 : materials.photos.length === 2 ? 2 : 3"
+              [columnsMobile]="1"
+              gap="lg"
+            >
+              @for (photo of materials.photos; track photo.file; let i = $index) {
+                <ng-container
+                  *ngTemplateOutlet="
+                    figure;
+                    context: {
+                      $implicit: photo,
+                      photos: materials.photos,
+                      index: i,
+                      material: true,
+                    }
+                  "
+                />
+              }
+            </cx-grid>
+          }
+        </cx-stack>
+      </section>
+    }
+    @if (project.water; as water) {
+      <section id="water" class="cx-scroll-target fp-band" aria-labelledby="water-heading">
+        <div class="chapter intro">
+          <ng-container *ngTemplateOutlet="figure; context: { $implicit: water.photo }" />
+          <ng-container
+            *ngTemplateOutlet="story; context: { $implicit: water, id: 'water', label: 'Water' }"
+          />
+        </div>
+      </section>
+    }
+
+    <section id="investment" class="cx-scroll-target chapter" aria-labelledby="investment-heading">
+      <div class="estimate">
+        <h2 class="fp-heading cx-font-serif cx-font-regular" id="investment-heading">
+          Your investment
+        </h2>
+        @for (item of quote.items; track item.name) {
+          <div class="line">
+            <h3 class="cx-text-title-2">{{ item.name }}</h3>
+            <p class="amount">{{ item.amount }}</p>
+            <p class="cx-text-muted">{{ item.detail }}</p>
+          </div>
+        }
+        @if (quote.items.length > 1) {
+          <div class="line total">
+            <h3 class="fp-subheading cx-font-serif cx-font-regular">Total</h3>
+            <p class="amount fp-subheading cx-text-accent">{{ quote.total }}</p>
+          </div>
+        }
+        <p class="fp-body-sm cx-text-muted">{{ project.investment.terms }}</p>
+      </div>
+    </section>
+    <section id="next" class="cx-scroll-target fp-band" aria-labelledby="next-heading">
+      <div class="chapter intro">
+        <ng-container
+          *ngTemplateOutlet="
+            story;
+            context: { $implicit: project.next, id: 'next', label: 'Next steps' }
+          "
+        />
+        <cx-stack gap="lg" align="center" class="cx-text-center">
+          <img
+            class="portrait"
+            [src]="project.contact.photo"
+            [alt]="project.contact.name"
+            loading="lazy"
+          />
+          <div>
+            <h3 class="fp-subheading cx-font-serif cx-font-regular">{{ project.contact.name }}</h3>
+            <p class="cx-text-muted">{{ project.contact.role }}</p>
+          </div>
+          <cx-inline gap="md" justify="center" [wrap]="true">
+            <cx-button
+              [text]="'Email ' + project.contact.shortName"
+              [href]="contact.emailHref"
+              icon="envelope"
+              mood="accent"
+            />
+            <cx-button [text]="contact.phone" [href]="contact.phoneHref" icon="phone" />
+          </cx-inline>
+        </cx-stack>
+      </div>
+    </section>
+  </main>
+
+  <ng-template #story let-content let-id="id" let-label="label">
+    <cx-stack gap="md" class="copy cx-reveal-rise">
+      <p class="cx-text-accent">{{ label }}</p>
+      <h2 class="fp-heading cx-font-serif cx-font-regular" [id]="id + '-heading'">
+        {{ content.heading }}
+      </h2>
+      @for (paragraph of content.paragraphs; track paragraph) {
+        <p class="cx-editorial">{{ paragraph }}</p>
+      }
+    </cx-stack>
+  </ng-template>
+  <ng-template
+    #figure
+    let-photo
+    let-photos="photos"
+    let-index="index"
+    let-plan="plan"
+    let-material="material"
+  >
+    <figure class="photo" [class.cx-reveal]="!plan" [class.plan]="plan" [class.material]="material">
+      <a
+        class="fp-gallery-photo-link"
+        [href]="source(photo)"
+        [attr.aria-label]="'Enlarge ' + (photo.caption || photo.description)"
+        (click)="enlarge($event, photos || [photo], index || 0)"
+      >
+        <img
+          [width]="photo.width"
+          [height]="photo.height"
+          class="fp-photo"
+          [src]="source(photo)"
+          [alt]="photo.description"
+          loading="lazy"
+        />
+      </a>
+      @if (photo.caption) {
+        <figcaption [class.cx-text-muted]="!material">
+          {{ photo.caption }}
+          @if (photo.detail) {
+            <p class="cx-text-muted">{{ photo.detail }}</p>
+          }
+        </figcaption>
+      }
+    </figure>
+  </ng-template>
+  <cx-lightbox
+    [files]="gallery()"
+    [index]="current()"
+    (indexChange)="current.set($event)"
+    [open]="opened()"
+    (openChange)="opened.set($event)"
+    ariaLabel="Garden images"
+    previousAriaLabel="Previous image"
+    nextAriaLabel="Next image"
+  />
+</div>

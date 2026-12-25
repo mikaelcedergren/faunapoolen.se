@@ -14,6 +14,16 @@ pnpm verify:change --force
 pnpm verify:change --full
 ```
 
+## Private proposal review
+
+Run `pnpm dev:proposal` on its own to preview a proposal on port 4240.
+Open `http://127.0.0.1:4240/proposal/<code>` with the 32-character URL-safe code
+for the local record. Only this loopback configuration serves the ignored
+`.run/proposal-preview/<code>/` folder. Keep the project’s `proposal.json`
+and its WebP photographs together there, outside the public assets and Git.
+See `src/app/site/proposal/proposal.ts` for the expected fields.
+The preview has no publish or PDF action.
+
 ## Faunapoolen map
 
 - Documentation uses formatting only.

@@ -118,6 +118,26 @@
                   "maximumError": "1.5mb"
                 }
               ]
+            },
+            "proposal": {
+              "outputPath": ".run/proposal-build",
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public/assets",
+                  "output": "assets"
+                },
+                {
+                  "glob": "*.woff2",
+                  "input": "node_modules/@mikaelcedergren/cx-framework/fonts",
+                  "output": "assets/fonts"
+                },
+                {
+                  "glob": "**/*",
+                  "input": ".run/proposal-preview",
+                  "output": "_proposal"
+                }
+              ]
             }
           },
           "defaultConfiguration": "local"
@@ -127,6 +147,14 @@
           "configurations": {
             "local": {
               "buildTarget": "faunapoolen:build:local"
+            },
+            "proposal": {
+              "buildTarget": "faunapoolen:build:local,proposal",
+              "headers": {
+                "Cache-Control": "no-store",
+                "Referrer-Policy": "no-referrer",
+                "X-Robots-Tag": "noindex, nofollow"
+              }
             }
           },
           "defaultConfiguration": "local"
