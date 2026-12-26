@@ -43,6 +43,21 @@ test('responsive pictures keep the full file for enlargement and separate portra
     '/local/view-portrait-480.avif 480w, /local/view-portrait-720.avif 720w',
   );
   assert.equal(photoCandidates('/local/', { file: 'one' }), null);
+  const blobs = new Map([
+    ['view.avif', 'blob:original'],
+    ['view-640.avif', 'blob:small'],
+    ['view-960.avif', 'blob:large'],
+    ['view-portrait-480.avif', 'blob:mobile'],
+    ['view-portrait-720.avif', 'blob:tablet'],
+  ]);
+  assert.equal(
+    photoCandidates('/_proposal/draft/', photo, false, blobs),
+    'blob:small 640w, blob:large 960w, blob:original 1920w',
+  );
+  assert.equal(
+    photoCandidates('/_proposal/draft/', photo, true, blobs),
+    'blob:mobile 480w, blob:tablet 720w',
+  );
   assert.equal(photoFile({ file: 'one' }), 'one.webp');
 });
 
@@ -117,5 +132,15 @@ test('printed galleries preserve every selected image in order, even across many
     assert.deepEqual(rows.flat(), photos);
     assert.equal(rows.length, Math.ceil(length / 2));
     assert.ok(rows.every((row, index) => row.length === (!index && length % 2 ? 1 : 2)));
+  }
+});
+
+test('printed planting photos fit three across without stranding a final photo', () => {
+  for (const length of [0, 1, 2, 3, 4, 5, 6, 7, 80]) {
+    const photos = Array.from({ length }, (_, i) => ({ file: String(i) }));
+    const rows = photoRows(photos, 3);
+    assert.deepEqual(rows.flat(), photos);
+    assert.equal(rows.length, Math.ceil(length / 3));
+    assert.ok(rows.every((row) => row.length <= 3 && (length === 1 || row.length >= 2)));
   }
 });

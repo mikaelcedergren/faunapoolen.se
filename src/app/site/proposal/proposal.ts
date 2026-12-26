@@ -17,14 +17,23 @@ export function photoFile(photo: Photograph, suffix = '') {
   return photo.file + suffix + '.' + (photo.format ?? 'webp');
 }
 
-export function photoCandidates(directory: string, photo: Photograph, portrait = false) {
+export function photoCandidates(
+  directory: string,
+  photo: Photograph,
+  portrait = false,
+  images?: ReadonlyMap<string, string>,
+) {
   const widths = portrait ? photo.portraitWidths : photo.widths;
   if (!widths?.length) return null;
+  const source = (suffix = '') => {
+    const file = photoFile(photo, suffix);
+    return images?.get(file) ?? directory + file;
+  };
   const candidates = widths.map((width) => {
     const suffix = (portrait ? '-portrait-' : '-') + width;
-    return directory + photoFile(photo, suffix) + ' ' + width + 'w';
+    return source(suffix) + ' ' + width + 'w';
   });
-  if (!portrait) candidates.push(directory + photoFile(photo) + ' ' + photo.width + 'w');
+  if (!portrait) candidates.push(source() + ' ' + photo.width + 'w');
   return candidates.join(', ');
 }
 
@@ -104,12 +113,13 @@ export function quotation(investment: Proposal['investment']) {
   };
 }
 
-// Keep each pair and its captions together across page breaks. For an odd
-// gallery, give the opening photograph the full width of the paper.
-export function photoRows(photos: Photograph[]) {
+// Keep captions with their row. Plant galleries use narrower plates, avoiding
+// a single trailing photo. Other odd galleries open with a full-width image.
+export function photoRows(photos: Photograph[], columns: 2 | 3 = 2) {
   const rows: Photograph[][] = [];
   for (let i = 0; i < photos.length;) {
-    const count = i === 0 && photos.length % 2 ? 1 : 2;
+    const remaining = photos.length - i;
+    const count = columns === 3 ? (remaining === 4 ? 2 : 3) : remaining % 2 ? 1 : 2;
     rows.push(photos.slice(i, i + count));
     i += count;
   }

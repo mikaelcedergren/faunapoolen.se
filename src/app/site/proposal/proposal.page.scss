@@ -194,8 +194,7 @@ section.fp-band {
     }
     .note,
     .terms,
-    figcaption,
-    .plant-list {
+    figcaption {
       font-size: 9pt;
     }
     .story,
@@ -247,15 +246,35 @@ section.fp-band {
       height: 58mm;
       object-fit: cover;
     }
+    .drawing img,
     .plates img {
       border-radius: var(--radius-lg);
+    }
+    // A tall plan needs its own page, leaving room for wider before and after views.
+    .story:has(+ .story .drawing.upright) .plates:not(:has(.upright)) {
+      display: grid;
+      img {
+        height: 83mm;
+      }
     }
     .plates:has(.upright) img {
       height: 67mm;
     }
+    .plates:has(figure:nth-child(3)) {
+      figure {
+        flex-grow: 1;
+      }
+      img {
+        height: 39mm;
+      }
+    }
     .plates figure:only-child img {
       height: auto;
       max-height: 78mm;
+    }
+    // A multi-row gallery leaves the following scene on its own page.
+    .full-scene figure:only-child img {
+      max-height: 115mm;
     }
     .plates figure.upright:only-child img {
       max-height: 110mm;
@@ -268,6 +287,7 @@ section.fp-band {
       }
     }
     .plant-list {
+      font-size: 10pt;
       margin-top: 6mm;
       h3 {
         margin-bottom: 2mm;
@@ -279,7 +299,6 @@ section.fp-band {
       gap: 6mm;
       padding-block: 4mm;
       border-top: var(--line);
-      font-variant-numeric: tabular-nums;
       p {
         font-size: 9.5pt;
       }

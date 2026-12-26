@@ -20,7 +20,10 @@
       </header>
       @for (chapter of printChapters; track $index) {
         @if (chapter) {
-          <section class="story">
+          <section
+            class="story"
+            [class.full-scene]="$last && (printChapters[$index - 1]?.rows.length ?? 0) > 1"
+          >
             <div class="opening" [class.with-plan]="$index === 1 && project.design.plan">
               <div>
                 @if (chapter.label && chapter.label !== chapter.heading) {
@@ -35,8 +38,14 @@
                 }
               </div>
               @if ($index === 1 && project.design.plan; as plan) {
-                <figure class="drawing">
-                  <img data-photo [src]="source(plan)" [alt]="plan.description" />
+                <figure class="drawing" [class.upright]="plan.height > plan.width">
+                  <img
+                    data-photo
+                    [src]="source(plan)"
+                    [alt]="plan.description"
+                    [style.padding-left.%]="plan.mount?.leftPercent"
+                    [style.background-color]="plan.mount?.paper"
+                  />
                   <ng-container *ngTemplateOutlet="caption; context: { $implicit: plan }" />
                 </figure>
               }

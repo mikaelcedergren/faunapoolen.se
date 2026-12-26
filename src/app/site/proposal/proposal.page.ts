@@ -86,7 +86,13 @@ export class ProposalPage {
     this.project.planting,
     this.project.materials,
     this.project.water && { ...this.project.water, photos: [this.project.water.photo] },
-  ].map((chapter) => chapter && { ...chapter, rows: photoRows(chapter.photos) });
+  ].map(
+    (chapter) =>
+      chapter && {
+        ...chapter,
+        rows: photoRows(chapter.photos, chapter === this.project.planting ? 3 : 2),
+      },
+  );
   protected readonly contact = FAUNAPOOLEN_CONTACT;
   protected readonly scope = scopeSummary(this.project.scope);
   protected readonly quote = quotation(this.project.investment);
@@ -108,7 +114,7 @@ export class ProposalPage {
   }
 
   protected candidates(photo: Photograph, portrait = false) {
-    return photoCandidates(this.directory, photo, portrait);
+    return photoCandidates(this.directory, photo, portrait, this.images);
   }
 
   private gallery(photos: Photograph[] = []): CxGalleryImage[] {
