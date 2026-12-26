@@ -1,6 +1,11 @@
 User-agent: *
 Allow: /
 
+# Proposal pages return X-Robots-Tag: noindex, nofollow. Google must be
+# able to read that header to exclude a discovered URL from search.
+Allow: /proposal/
+Disallow: /_proposal/
+
 # The admin is login-gated and must never be indexed. Each locale path is listed
 # because a Disallow is a literal prefix match. Every public
 # page stays crawlable through the Allow above.

@@ -1,6 +1,6 @@
 const ROOT = '/assets/images/faunapoolen/gotland';
 
-interface GotlandPhoto {
+export interface GotlandPhoto {
   kind: 'photo';
   id: string;
   src: string;

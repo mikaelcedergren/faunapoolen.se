@@ -31,55 +31,24 @@ section.fp-band {
   margin: 0;
   overflow: clip;
   block-size: min(74svh, 64vw);
-  img {
-    display: block;
+  > div {
     position: absolute;
     inset-block-start: -7%;
     inline-size: 100%;
     block-size: 114%;
+  }
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
     object-fit: cover;
     object-position: center 65%;
   }
 }
-.photo {
-  margin: 0;
-  min-inline-size: 0;
-  a {
-    display: block;
-    cursor: zoom-in;
-  }
-  figcaption {
-    margin-block-start: var(--space-sm);
-    font-size: var(--font-size-body-sm);
-  }
-  &.material {
-    img {
-      aspect-ratio: 5 / 4;
-    }
-    figcaption {
-      font-size: var(--font-size-title-2);
-      margin-block-start: var(--space-md);
-      font-weight: var(--font-weight-medium);
-    }
-    p {
-      font-size: var(--font-size-body);
-      font-weight: var(--font-weight-regular);
-      margin-block-start: var(--space-sm);
-    }
-  }
-  &.plan {
-    justify-self: center;
-    inline-size: 100%;
-    max-inline-size: var(--content-width-sm);
-  }
-}
-.garden {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--content-width-sm)), 1fr));
-  gap: var(--space-lg);
-  img {
-    aspect-ratio: 3/2;
-  }
+.plan {
+  justify-self: center;
+  inline-size: 100%;
+  max-inline-size: var(--content-width-sm);
 }
 .plants {
   margin: 0;
@@ -130,21 +99,92 @@ section.fp-band {
   .scene {
     block-size: 85vw;
   }
-  .garden {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-md);
-  }
-  .garden img {
-    aspect-ratio: 1;
-  }
-  .garden .photo:only-child {
-    grid-column: 1 / -1;
-  }
   .line {
     grid-template-columns: minmax(0, 1fr);
   }
   .line .amount {
     text-align: start;
     order: 1;
+  }
+}
+
+@media print {
+  .paper {
+    color: var(--ink);
+    font-size: 11pt;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    h1 {
+      font-size: 36pt;
+      line-height: 1.1;
+      margin-block: 15mm 5mm;
+    }
+    h2 {
+      font-size: 24pt;
+      line-height: 1.15;
+      margin-block: 5mm;
+      break-after: avoid;
+    }
+    p,
+    h3 {
+      margin-block: 3mm;
+    }
+    section {
+      break-before: page;
+    }
+    header img {
+      width: 100%;
+      margin-block-start: 12mm;
+      max-height: 160mm;
+      object-fit: cover;
+    }
+    .plates {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5mm;
+      margin-block: 6mm;
+    }
+    .botanical {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .botanical img {
+      height: 35mm;
+    }
+    .intro-plates {
+      grid-template-columns: 1fr;
+    }
+    .intro-plates img {
+      height: 80mm;
+    }
+    figure,
+    .line {
+      margin: 0;
+      break-inside: avoid;
+    }
+    figure img {
+      width: 100%;
+      height: 43mm;
+      object-fit: cover;
+    }
+    figure.wide {
+      grid-column: span 2;
+    }
+    .wide img {
+      height: auto;
+      max-height: 108mm;
+      object-fit: contain;
+    }
+    figcaption {
+      font-size: 9pt;
+    }
+    .line {
+      grid-template-columns: minmax(0, 1fr) auto;
+      p {
+        grid-column: span 2;
+      }
+      padding-block: 3mm;
+      border-block-start: 0.25mm solid currentColor;
+      gap: 0;
+    }
   }
 }

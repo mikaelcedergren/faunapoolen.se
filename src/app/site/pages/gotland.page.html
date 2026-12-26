@@ -37,23 +37,13 @@
         </h2>
         <p>{{ gotlandBefore.body }}</p>
       </div>
-      <cx-grid [columns]="2" [columnsMobile]="1" gap="lg">
-        @for (item of gotlandBefore.photos; track item.id) {
-          <figure class="cx-figure">
-            <img
-              class="fp-photo"
-              [src]="item.preview"
-              [attr.srcset]="item.preview + ' 600w, ' + item.src + ' 1200w'"
-              sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1279px) calc((100vw - 72px) / 2), 578px"
-              [alt]="item.alt"
-              [width]="item.width"
-              [height]="item.height"
-              loading="lazy"
-              decoding="async"
-            />
-          </figure>
-        }
-      </cx-grid>
+      <cx-image-gallery
+        [images]="beforePhotos"
+        [columns]="2"
+        [ariaLabel]="gotlandBefore.heading"
+        [previousAriaLabel]="gotlandCopy.previous"
+        [nextAriaLabel]="gotlandCopy.next"
+      />
     </cx-stack>
   </section>
   <div class="cx-container"><cx-divider /></div>
@@ -84,31 +74,14 @@
         }
       }
       <section [attr.aria-label]="evidence.caseTitle">
-        <cx-masonry [columns]="3" [columnsMobile]="2" gap="lg">
-          @for (item of gotlandPhotos; track item.id) {
-            <a
-              class="cx-figure fp-gallery-photo-link"
-              [attr.data-gotland-photo]="item.id"
-              [href]="item.src"
-              (click)="gallery.openPhoto($event, item.id)"
-              [attr.aria-label]="gotlandCopy.enlarge + ': ' + item.alt"
-            >
-              <img
-                class="cx-w-full fp-photo"
-                [src]="item.preview"
-                [attr.srcset]="
-                  item.preview + ' ' + item.width / 2 + 'w, ' + item.src + ' ' + item.width + 'w'
-                "
-                sizes="(max-width: 767px) 50vw, 400px"
-                [alt]="item.alt"
-                [width]="item.width"
-                [height]="item.height"
-                [attr.loading]="$index < 5 ? 'eager' : 'lazy'"
-                decoding="async"
-              />
-            </a>
-          }
-        </cx-masonry>
+        <cx-image-gallery
+          [images]="gotlandPhotos"
+          layout="masonry"
+          [columnsMobile]="2"
+          [ariaLabel]="evidence.caseTitle"
+          [previousAriaLabel]="gotlandCopy.previous"
+          [nextAriaLabel]="gotlandCopy.next"
+        />
       </section>
     </cx-stack>
   </section>
@@ -136,5 +109,4 @@
       </div>
     </div>
   </section>
-  <fp-gotland-gallery #gallery />
 </fp-site-shell>

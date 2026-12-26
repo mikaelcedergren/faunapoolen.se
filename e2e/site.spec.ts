@@ -214,9 +214,10 @@ test('Gotland keeps landscape films beside their stories and the lightbox limite
   await expect(page.locator('fp-gotland-film')).toHaveCount(4);
   await expect(page.locator('iframe[src*="1226470011"]')).toHaveCount(0);
   await expect(page.locator('cx-masonry iframe')).toHaveCount(0);
-  await expect(page.locator('cx-masonry [data-gotland-photo]')).toHaveCount(9);
+  await expect(page.locator('cx-image-gallery cx-grid a')).toHaveCount(4);
+  await expect(page.locator('cx-image-gallery cx-masonry a')).toHaveCount(9);
   await expect(
-    page.locator('[data-gotland-photo="1423"], [data-gotland-photo="1455"]'),
+    page.locator('cx-image-gallery a[href$="/1423.webp"], cx-image-gallery a[href$="/1455.webp"]'),
   ).toHaveCount(0);
   await expect(page.locator('main blockquote')).toHaveCount(1);
   await expect(page.locator('.fp-project-quote figcaption')).toHaveText('From Brita');
@@ -229,7 +230,7 @@ test('Gotland keeps landscape films beside their stories and the lightbox limite
     .click();
   await expect(page.getByRole('option', { name: /Svenska/ })).toBeVisible();
   await page.keyboard.press('Escape');
-  const photo = page.locator('[data-gotland-photo="1496"]');
+  const photo = page.locator('cx-image-gallery a[href$="/1496.webp"]');
   await photo.click();
   const lightbox = page.getByRole('dialog');
   await expect(lightbox).toBeVisible();
@@ -238,6 +239,18 @@ test('Gotland keeps landscape films beside their stories and the lightbox limite
   await expect(lightbox.locator('img')).toHaveAttribute('src', /1451\.webp$/);
   await page.keyboard.press('Escape');
   await expect(lightbox).toBeHidden();
+  await expect(photo).toBeFocused();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const before = page.locator('cx-image-gallery cx-grid a');
+  await before.nth(2).click();
+  await expect(lightbox.locator('img')).toHaveAttribute('src', /before-terrace[.]webp$/);
+  await page.getByRole('button', { name: 'Next image', exact: true }).click();
+  await expect(lightbox.locator('img')).toHaveAttribute('src', /before-aerial[.]webp$/);
+  await page.keyboard.press('ArrowRight');
+  await expect(lightbox.locator('img')).toHaveAttribute('src', /before-aerial[.]webp$/);
+  await page.keyboard.press('Escape');
+  await expect(before.nth(2)).toBeFocused();
 });
 
 test('informational pages do not fetch the pool catalogue', async ({ page }) => {

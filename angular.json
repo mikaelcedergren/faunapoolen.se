@@ -123,6 +123,11 @@
               "outputPath": ".run/proposal-build",
               "assets": [
                 {
+                  "glob": "robots.txt",
+                  "input": "public",
+                  "output": "/"
+                },
+                {
                   "glob": "**/*",
                   "input": "public/assets",
                   "output": "assets"
@@ -131,11 +136,6 @@
                   "glob": "*.woff2",
                   "input": "node_modules/@mikaelcedergren/cx-framework/fonts",
                   "output": "assets/fonts"
-                },
-                {
-                  "glob": "**/*",
-                  "input": ".run/proposal-preview",
-                  "output": "_proposal"
                 }
               ]
             }
@@ -150,6 +150,7 @@
             },
             "proposal": {
               "buildTarget": "faunapoolen:build:local,proposal",
+              "proxyConfig": "proposal.proxy.json",
               "headers": {
                 "Cache-Control": "no-store",
                 "Referrer-Policy": "no-referrer",

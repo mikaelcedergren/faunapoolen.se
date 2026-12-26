@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chapters, quotation } from '../src/app/site/proposal/proposal.ts';
+import {
+  chapters,
+  photoCandidates,
+  photoFile,
+  quotation,
+  scopeSummary,
+} from '../src/app/site/proposal/proposal.ts';
 import { previewRoute } from '../src/app/site/proposal/preview.ts';
 
 test('one chapter order, regardless of optional photos or garden type', () => {
@@ -16,6 +22,49 @@ test('one chapter order, regardless of optional photos or garden type', () => {
     'investment',
     'next',
   ]);
+});
+
+test('responsive pictures keep the full file for enlargement and separate portrait crops', () => {
+  const photo = {
+    file: 'view',
+    format: 'avif',
+    width: 1920,
+    widths: [640, 960],
+    portraitWidths: [480, 720],
+  };
+  assert.equal(photoFile(photo), 'view.avif');
+  assert.equal(
+    photoCandidates('/local/', photo),
+    '/local/view-640.avif 640w, /local/view-960.avif 960w, /local/view.avif 1920w',
+  );
+  assert.equal(
+    photoCandidates('/local/', photo, true),
+    '/local/view-portrait-480.avif 480w, /local/view-portrait-720.avif 720w',
+  );
+  assert.equal(photoCandidates('/local/', { file: 'one' }), null);
+  assert.equal(photoFile({ file: 'one' }), 'one.webp');
+});
+
+test('scope is opt-in and only populated groups appear above the offer', () => {
+  for (const scope of [
+    undefined,
+    { visible: false, included: 'Private draft' },
+    { visible: true, separate: '  ' },
+  ]) {
+    assert.deepEqual(scopeSummary(scope), []);
+    assert.ok(!chapters({ scope }).some((c) => c.id === 'scope'));
+  }
+  const scope = { visible: true, included: ' Stream ', separate: 'Deck', undecided: '   ' };
+  assert.deepEqual(
+    scopeSummary(scope).map((g) => g.detail),
+    ['Stream', 'Deck'],
+  );
+  assert.deepEqual(
+    chapters({ scope })
+      .slice(-3)
+      .map((c) => c.id),
+    ['scope', 'investment', 'next'],
+  );
 });
 
 test('one currency applies to every item and the total, without conversion', () => {

@@ -16,13 +16,19 @@ pnpm verify:change --full
 
 ## Private proposal review
 
-Run `pnpm dev:proposal` on its own to preview a proposal on port 4240.
-Open `http://127.0.0.1:4240/proposal/<code>` with the 32-character URL-safe code
-for the local record. Only this loopback configuration serves the ignored
-`.run/proposal-preview/<code>/` folder. Keep the project’s `proposal.json`
-and its WebP photographs together there, outside the public assets and Git.
+Run `pnpm dev:proposals` in AquaHub and `pnpm dev:proposal` here. Use
+`http://127.0.0.1:4327/admin/platforms/faunapoolen/proposals` with the sample
+login. Use 127.0.0.1 on both ports so the draft frame shares the local session.
+The 4240 proposal profile proxies only `/_proposal/**` to that isolated preview.
+The private seed in `.run/proposal-preview/<code>/` is imported once, never
+mounted as static assets. Keep it and the resulting database outside Git.
+The cover and optional atmosphere image are separate choices. Each photo can
+list smaller export widths alongside its full-size file. Use `view-640.avif`
+for a 640-pixel variant of `view.avif` and `view-portrait-640.avif` for a
+dedicated phone cover. The gallery opens the full-size file.
 See `src/app/site/proposal/proposal.ts` for the expected fields.
-The preview has no publish or PDF action.
+Only the latest published content is downloadable. Check the draft, public
+link and PDF separately after edits. Withdrawn links must stop resolving.
 
 ## Faunapoolen map
 

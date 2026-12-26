@@ -150,6 +150,18 @@ test('English footer retains primary navigation and adds useful information link
   await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toBeVisible();
 });
 
+test('proposal links carry noindex and stay out of public discovery', async ({ request }) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain('Allow: /proposal/');
+  expect(robots).toContain('Disallow: /_proposal/');
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  for (const path of ['/proposal/', '/_proposal/']) {
+    expect(sitemap).not.toContain(path);
+    const response = await request.get(path + 'a'.repeat(32), { maxRedirects: 0 });
+    expect(response.headers()['x-robots-tag']).toBe('noindex, nofollow');
+  }
+});
+
 test('the admin is excluded from search and every public page stays indexable', async ({
   request,
 }) => {

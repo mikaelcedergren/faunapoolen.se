@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -7,14 +7,23 @@ import {
   CxGridComponent,
   CxInlineComponent,
   CxHeroComponent,
-  CxLightboxComponent,
+  CxImageGalleryComponent,
   CxMastheadComponent,
   CxParallaxDirective,
+  CxRevealDirective,
   CxStackComponent,
-  type CxLightboxFile,
+  type CxGalleryImage,
 } from '@mikaelcedergren/cx-framework';
 import { FAUNAPOOLEN_CONTACT } from '../content/faunapoolen-contact';
-import { chapters, quotation, type Proposal, type Photograph } from './proposal';
+import {
+  chapters,
+  photoCandidates,
+  photoFile,
+  quotation,
+  scopeSummary,
+  type Proposal,
+  type Photograph,
+} from './proposal';
 
 @Component({
   selector: 'fp-proposal',
@@ -25,9 +34,10 @@ import { chapters, quotation, type Proposal, type Photograph } from './proposal'
     CxGridComponent,
     CxInlineComponent,
     CxHeroComponent,
-    CxLightboxComponent,
+    CxImageGalleryComponent,
     CxMastheadComponent,
     CxParallaxDirective,
+    CxRevealDirective,
     CxStackComponent,
   ],
   templateUrl: './proposal.page.html',
@@ -39,33 +49,58 @@ export class ProposalPage {
   protected readonly project = this.route.data['proposal'] as Proposal;
   protected readonly path = '/' + this.route.url.map((s) => s.path).join('/');
   private readonly directory = this.route.data['directory'] as string;
+  protected readonly print = window.matchMedia('print').matches && this.project.downloadable;
+  protected readonly pdf = this.project.downloadable ? this.directory + 'proposal.pdf' : undefined;
+  protected readonly printChapters = [
+    {
+      ...this.project.introduction,
+      photos: [this.project.before, this.project.atmosphere].filter((p): p is Photograph => !!p),
+    },
+    {
+      ...this.project.design,
+      photos: [this.project.design.plan, ...this.project.design.photos].filter(
+        (p): p is Photograph => !!p,
+      ),
+    },
+    this.project.planting,
+    this.project.materials,
+    this.project.water && { ...this.project.water, photos: [this.project.water.photo] },
+  ];
   protected readonly contact = FAUNAPOOLEN_CONTACT;
+  protected readonly scope = scopeSummary(this.project.scope);
   protected readonly quote = quotation(this.project.investment);
   protected readonly chapters = chapters(this.project).map((item) => ({
     ...item,
     href: this.path + '#' + item.id,
   }));
-  protected readonly gallery = signal<CxLightboxFile[]>([]);
-  protected readonly current = signal(0);
-  protected readonly opened = signal(false);
+  protected readonly photos = {
+    before: this.gallery(this.project.before ? [this.project.before] : []),
+    plan: this.gallery(this.project.design.plan ? [this.project.design.plan] : []),
+    design: this.gallery(this.project.design.photos),
+    planting: this.gallery(this.project.planting?.photos),
+    materials: this.gallery(this.project.materials?.photos),
+    water: this.gallery(this.project.water ? [this.project.water.photo] : []),
+  };
 
   protected source(photo: Photograph) {
-    return this.directory + photo.file + '.webp';
+    return this.directory + photoFile(photo);
   }
 
-  protected enlarge(event: MouseEvent, photos: Photograph[], index: number) {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0)
-      return;
-    event.preventDefault();
-    this.gallery.set(
-      photos.map((photo) => ({
-        name: photo.file + '.webp',
-        src: this.source(photo),
-        alt: photo.description,
-        caption: photo.caption,
-      })),
-    );
-    this.current.set(index);
-    this.opened.set(true);
+  protected candidates(photo: Photograph, portrait = false) {
+    return photoCandidates(this.directory, photo, portrait);
+  }
+
+  private gallery(photos: Photograph[] = []): CxGalleryImage[] {
+    return photos.map((photo) => ({
+      src: this.source(photo),
+      srcset: this.candidates(photo) ?? undefined,
+      sizes: 'auto, (max-width: 720px) 96vw, 560px',
+      width: photo.width,
+      height: photo.height,
+      alt: photo.description,
+      ariaLabel: 'Enlarge ' + (photo.caption || photo.description),
+      caption: photo.caption,
+      detail: photo.detail,
+    }));
   }
 }
