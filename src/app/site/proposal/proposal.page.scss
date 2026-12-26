@@ -111,8 +111,8 @@ section.fp-band {
 @media print {
   .paper {
     page: garden;
-    background: var(--emphasis);
-    color: var(--on-emphasis);
+    background: var(--surface);
+    color: var(--ink);
     font-size: 10.5pt;
     line-height: 1.5;
     overflow-wrap: anywhere;
@@ -122,11 +122,10 @@ section.fp-band {
     .front {
       position: relative;
       isolation: isolate;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      display: grid;
+      grid-template-rows: 1fr auto 1fr;
       min-height: 296.5mm;
-      padding: 17mm 17mm 25mm;
+      padding: 10mm 11mm;
       background: var(--surface);
       color: var(--ink);
       break-after: page;
@@ -141,23 +140,28 @@ section.fp-band {
       .cover {
         object-fit: cover;
         z-index: -2;
+        opacity: 0.6;
       }
       &::before {
         content: '';
         background: linear-gradient(
           var(--overlay-backdrop),
-          transparent 28%,
-          transparent 46%,
-          var(--surface) 97%
+          transparent 20%,
+          transparent 64%,
+          var(--surface)
         );
       }
       .fp-wordmark {
+        align-self: start;
         font-size: 19pt;
       }
-      .title p {
-        font-size: 13pt;
-        color: var(--accent);
-        margin-bottom: 4mm;
+      .title {
+        text-align: center;
+        padding-top: 12mm;
+        p {
+          font-size: 14pt;
+          margin-bottom: 4mm;
+        }
       }
       h1 {
         font-size: 46pt;
@@ -175,18 +179,18 @@ section.fp-band {
       margin-top: 2mm;
     }
     .label {
-      display: flex;
-      align-items: center;
-      gap: 3mm;
-      font-size: 10pt;
-      font-weight: var(--font-weight-medium);
+      color: var(--accent);
+      font-size: 11pt;
       margin-bottom: 3mm;
-      &::before {
-        content: '';
-        width: 10mm;
-        height: 1mm;
-        background: var(--accent);
-      }
+    }
+    .note,
+    .terms,
+    figcaption,
+    .price p {
+      color: var(--opacity-high);
+    }
+    figcaption strong {
+      color: var(--ink);
     }
     .note,
     .terms,
@@ -243,6 +247,9 @@ section.fp-band {
       height: 58mm;
       object-fit: cover;
     }
+    .plates img {
+      border-radius: var(--radius-lg);
+    }
     .plates:has(.upright) img {
       height: 67mm;
     }
@@ -271,7 +278,7 @@ section.fp-band {
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 6mm;
       padding-block: 4mm;
-      border-top: 0.25mm solid currentColor;
+      border-top: var(--line);
       font-variant-numeric: tabular-nums;
       p {
         font-size: 9.5pt;
@@ -279,14 +286,11 @@ section.fp-band {
     }
     .price.sum,
     .price.single {
-      background: var(--surface);
-      color: var(--ink);
-      padding: 5mm;
-      border: 0;
       align-items: center;
+      padding-block: 5mm;
       > strong {
         color: var(--accent);
-        font-size: 13pt;
+        font-size: 15pt;
       }
       span {
         font-size: 16pt;
@@ -297,6 +301,8 @@ section.fp-band {
     }
     .closing {
       margin-top: 13mm;
+      padding-block: 8mm;
+      border-top: var(--line);
     }
     footer {
       display: flex;
@@ -307,7 +313,7 @@ section.fp-band {
         width: 20mm;
       }
       a {
-        color: inherit;
+        color: var(--link);
       }
     }
   }

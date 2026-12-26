@@ -170,11 +170,24 @@ test('customer proposal uses the production shell, private metadata and printabl
   );
   await expect(page.locator('#investment')).toContainText('450,000');
   await page.evaluate(() => document.fonts.ready);
+  const screen = await page.evaluate(() => ({
+    background: getComputedStyle(document.body).backgroundColor,
+    color: getComputedStyle(document.body).color,
+    accent: getComputedStyle(document.querySelector('.line.total .amount')!).color,
+    heading: getComputedStyle(document.querySelector('#investment-heading')!).fontFamily,
+    scheme: getComputedStyle(document.documentElement).colorScheme,
+  }));
   const root = resolve(import.meta.dirname, '../.run/verification');
   await mkdir(root, { recursive: true, mode: 0o700 });
   await writeFile(
     resolve(root, 'proposal-customer.png'),
     await page.screenshot({ animations: 'disabled' }),
+    { mode: 0o600 },
+  );
+  await page.locator('#investment').scrollIntoViewIfNeeded();
+  await writeFile(
+    resolve(root, 'proposal-offer-web.png'),
+    await page.locator('#investment').screenshot({ animations: 'disabled' }),
     { mode: 0o600 },
   );
   await page.setViewportSize({ width: 1280, height: 720 });
@@ -200,9 +213,14 @@ test('customer proposal uses the production shell, private metadata and printabl
         images.every((image) => image instanceof HTMLImageElement && image.naturalWidth > 0),
       ),
   ).toBe(true);
+  await expect(paper).toHaveCSS('background-color', screen.background);
+  await expect(paper).toHaveCSS('color', screen.color);
+  await expect(paper.locator('.price.sum strong')).toHaveCSS('color', screen.accent);
+  await expect(paper.locator('h2').first()).toHaveCSS('font-family', screen.heading);
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(
-    'light',
+    screen.scheme,
   );
+  await expect(paper.locator('.title')).toHaveCSS('text-align', 'center');
   await writeFile(
     resolve(root, 'proposal-print.png'),
     await page.screenshot({ animations: 'disabled' }),

@@ -580,24 +580,19 @@
 
 // Only the proposal's printable document uses these page margins and folios.
 @media print {
-  :root:has(fp-proposal .paper),
-  body:has(fp-proposal .paper) {
-    color-scheme: light;
-    background: var(--emphasis);
-  }
   @page garden {
-    background: var(--emphasis);
+    background: var(--surface);
     size: A4;
     margin: 18mm;
     @bottom-left {
       content: 'Faunapoolen';
       font-family: var(--font-family-heading);
-      color: var(--on-emphasis);
+      color: var(--opacity-high);
       font-size: 10pt;
     }
     @bottom-right {
       content: counter(page) '   /   ' counter(pages);
-      color: var(--on-emphasis);
+      color: var(--opacity-high);
       font-family: var(--font-family-base);
       font-size: 9pt;
     }
