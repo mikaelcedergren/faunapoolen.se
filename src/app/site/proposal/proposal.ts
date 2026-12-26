@@ -103,3 +103,15 @@ export function quotation(investment: Proposal['investment']) {
     total: format.format(total / 100),
   };
 }
+
+// Keep each pair and its captions together across page breaks. For an odd
+// gallery, give the opening photograph the full width of the paper.
+export function photoRows(photos: Photograph[]) {
+  const rows: Photograph[][] = [];
+  for (let i = 0; i < photos.length;) {
+    const count = i === 0 && photos.length % 2 ? 1 : 2;
+    rows.push(photos.slice(i, i + count));
+    i += count;
+  }
+  return rows;
+}

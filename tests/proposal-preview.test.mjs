@@ -4,6 +4,7 @@ import {
   chapters,
   photoCandidates,
   photoFile,
+  photoRows,
   quotation,
   scopeSummary,
 } from '../src/app/site/proposal/proposal.ts';
@@ -107,4 +108,14 @@ test('the preview only resolves a complete link on the site or loopback and keep
   );
   fetch.mock.mockImplementation(async () => new Response('<html></html>'));
   assert.equal(await previewRoute(new URL(local + code)), undefined);
+});
+
+test('printed galleries preserve every selected image in order, even across many rows', () => {
+  for (const length of [0, 1, 2, 3, 7, 80]) {
+    const photos = Array.from({ length }, (_, i) => ({ file: String(i) }));
+    const rows = photoRows(photos);
+    assert.deepEqual(rows.flat(), photos);
+    assert.equal(rows.length, Math.ceil(length / 2));
+    assert.ok(rows.every((row, index) => row.length === (!index && length % 2 ? 1 : 2)));
+  }
 });

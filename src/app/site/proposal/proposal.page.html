@@ -1,88 +1,126 @@
 <div class="cx-page fp-site" id="start">
   @if (print) {
-    <article class="paper theme-light">
-      <header>
-        <p class="cx-text-title-2">Faunapoolen</p>
-        <h1 class="cx-font-serif">{{ project.heading }}</h1>
-        <p>{{ project.dedication }}</p>
-        <img [src]="source(project.cover)" [alt]="project.cover.description" />
+    <article class="paper" [attr.data-print]="printState()">
+      <header class="front">
+        <img
+          class="cover"
+          data-photo
+          [src]="source(project.cover)"
+          [alt]="project.cover.description"
+          [style.object-position]="project.cover.focus || null"
+        />
+        <div class="fp-wordmark">
+          <img src="/assets/images/faunapoolen/faunapoolen-logo-square.png" alt="" />
+          Faunapoolen
+        </div>
+        <div class="title">
+          <p>{{ project.dedication }}</p>
+          <h1 class="cx-font-serif cx-font-regular">{{ project.heading }}</h1>
+        </div>
       </header>
       @for (chapter of printChapters; track $index) {
         @if (chapter) {
-          <section>
-            <h2 class="cx-font-serif">{{ chapter.heading }}</h2>
-            @for (paragraph of chapter.paragraphs; track $index) {
-              <p>{{ paragraph }}</p>
-            }
-            @if ($index === 1 && project.design.note) {
-              <p>{{ project.design.note }}</p>
-            }
-            <div
-              class="plates"
-              [class.botanical]="chapter === project.planting"
-              [class.intro-plates]="$index === 0"
-            >
-              @for (photo of chapter.photos; track $index) {
-                <figure
-                  [class.wide]="
-                    chapter.photos.length === 1 ||
-                    (chapter === project.materials && $last && chapter.photos.length % 2 === 1) ||
-                    photo.file === project.design.plan?.file
-                  "
-                >
-                  <img [src]="source(photo)" [alt]="photo.description" />
-                  @if (photo.caption) {
-                    <figcaption>
-                      <strong>{{ photo.caption }}</strong> {{ photo.detail }}
-                    </figcaption>
-                  }
+          <section class="story">
+            <div class="opening" [class.with-plan]="$index === 1 && project.design.plan">
+              <div>
+                @if (chapter.label && chapter.label !== chapter.heading) {
+                  <p class="label">{{ chapter.label }}</p>
+                }
+                <h2 class="cx-font-serif cx-font-regular">{{ chapter.heading }}</h2>
+                @for (paragraph of chapter.paragraphs; track $index) {
+                  <p>{{ paragraph }}</p>
+                }
+                @if ($index === 1 && project.design.note) {
+                  <p class="note">{{ project.design.note }}</p>
+                }
+              </div>
+              @if ($index === 1 && project.design.plan; as plan) {
+                <figure class="drawing">
+                  <img data-photo [src]="source(plan)" [alt]="plan.description" />
+                  <ng-container *ngTemplateOutlet="caption; context: { $implicit: plan }" />
                 </figure>
               }
             </div>
-            @if (chapter === project.planting && project.planting.groups.length) {
-              <h3>{{ project.planting.listTitle || 'Full planting list' }}</h3>
-              @for (group of project.planting.groups; track $index) {
-                <p>
-                  <strong>{{ group.name }}</strong> · {{ group.plants.join(', ') }}
-                </p>
-              }
+            @for (row of chapter.rows; track $index) {
+              <div class="plates">
+                @for (photo of row; track $index) {
+                  <figure [class.upright]="photo.height > photo.width">
+                    <img
+                      data-photo
+                      [src]="source(photo)"
+                      [alt]="photo.description"
+                      [style.object-position]="photo.focus || null"
+                    />
+                    <ng-container *ngTemplateOutlet="caption; context: { $implicit: photo }" />
+                  </figure>
+                }
+              </div>
+            }
+            @if ($index === 2 && project.planting && project.planting.groups.length) {
+              <div class="plant-list">
+                <h3>{{ project.planting.listTitle || 'Full planting list' }}</h3>
+                @for (group of project.planting.groups; track $index) {
+                  <p>
+                    <strong>{{ group.name }}</strong> · {{ group.plants.join(', ') }}
+                  </p>
+                }
+              </div>
             }
           </section>
         }
       }
+      <ng-template #caption let-photo>
+        @if (photo.caption || photo.detail) {
+          <figcaption>
+            <strong>{{ photo.caption }}</strong> {{ photo.detail }}
+          </figcaption>
+        }
+      </ng-template>
       <section id="investment">
         @if (scope.length) {
-          <h2 class="cx-font-serif">What’s included?</h2>
-          @for (group of scope; track group.heading) {
-            <p>
-              <strong>{{ group.heading }}</strong> · {{ group.detail }}
-            </p>
-          }
+          <div class="scope">
+            <h2 class="cx-font-serif cx-font-regular">What’s included?</h2>
+            @for (group of scope; track group.heading) {
+              <p>
+                <strong>{{ group.heading }}</strong> · {{ group.detail }}
+              </p>
+            }
+          </div>
         }
-        <h2 class="cx-font-serif">Your investment</h2>
+        <h2 class="cx-font-serif cx-font-regular">Your investment</h2>
         @for (item of quote.items; track $index) {
-          <div class="line">
-            <strong>{{ item.name }}</strong
-            ><strong>{{ item.amount }}</strong>
-            <p>{{ item.detail }}</p>
+          <div class="price" [class.single]="quote.items.length === 1">
+            <div>
+              <strong>{{ item.name }}</strong>
+              @if (item.detail) {
+                <p>{{ item.detail }}</p>
+              }
+            </div>
+            <strong>{{ item.amount }}</strong>
           </div>
         }
         @if (quote.items.length > 1) {
-          <div class="line">
-            <strong>Total</strong><strong>{{ quote.total }}</strong>
+          <div class="price sum">
+            <span class="cx-font-serif">Total</span><strong>{{ quote.total }}</strong>
           </div>
         }
-        <p>{{ project.investment.terms }}</p>
-        <h2 class="cx-font-serif">{{ project.next.heading }}</h2>
-        @for (paragraph of project.next.paragraphs; track $index) {
-          <p>{{ paragraph }}</p>
-        }
-        <p>
-          <strong>{{ project.contact.name }}</strong> · {{ project.contact.role }}<br />{{
-            contact.email
-          }}
-          · {{ contact.phone }}
-        </p>
+        <p class="terms">{{ project.investment.terms }}</p>
+        <div class="closing">
+          <h2 class="cx-font-serif cx-font-regular">{{ project.next.heading }}</h2>
+          @for (paragraph of project.next.paragraphs; track $index) {
+            <p>{{ paragraph }}</p>
+          }
+          <footer>
+            <img class="portrait" [src]="project.contact.photo" [alt]="project.contact.name" />
+            <div>
+              <strong>{{ project.contact.name }}</strong> · {{ project.contact.role }}
+              <p>
+                <a [href]="contact.emailHref">{{ contact.email }}</a> ·
+                <a [href]="contact.phoneHref">{{ contact.phone }}</a>
+              </p>
+            </div>
+          </footer>
+        </div>
       </section>
     </article>
   } @else {

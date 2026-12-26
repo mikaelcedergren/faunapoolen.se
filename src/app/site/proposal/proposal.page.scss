@@ -110,81 +110,205 @@ section.fp-band {
 
 @media print {
   .paper {
-    color: var(--ink);
-    font-size: 11pt;
-    line-height: 1.45;
+    page: garden;
+    background: var(--emphasis);
+    color: var(--on-emphasis);
+    font-size: 10.5pt;
+    line-height: 1.5;
     overflow-wrap: anywhere;
-    h1 {
-      font-size: 36pt;
-      line-height: 1.1;
-      margin-block: 15mm 5mm;
+    orphans: 3;
+    widows: 3;
+
+    .front {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 296.5mm;
+      padding: 17mm 17mm 25mm;
+      background: var(--surface);
+      color: var(--ink);
+      break-after: page;
+      &::before,
+      .cover {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+      }
+      .cover {
+        object-fit: cover;
+        z-index: -2;
+      }
+      &::before {
+        content: '';
+        background: linear-gradient(
+          var(--overlay-backdrop),
+          transparent 28%,
+          transparent 46%,
+          var(--surface) 97%
+        );
+      }
+      .fp-wordmark {
+        font-size: 19pt;
+      }
+      .title p {
+        font-size: 13pt;
+        color: var(--accent);
+        margin-bottom: 4mm;
+      }
+      h1 {
+        font-size: 46pt;
+        line-height: 1.1;
+        text-wrap: balance;
+      }
     }
     h2 {
-      font-size: 24pt;
-      line-height: 1.15;
-      margin-block: 5mm;
-      break-after: avoid;
+      font-size: 25pt;
+      line-height: 1.17;
+      margin-bottom: 4mm;
+      text-wrap: balance;
     }
-    p,
-    h3 {
-      margin-block: 3mm;
+    p + p {
+      margin-top: 2mm;
     }
-    section {
-      break-before: page;
+    .label {
+      display: flex;
+      align-items: center;
+      gap: 3mm;
+      font-size: 10pt;
+      font-weight: var(--font-weight-medium);
+      margin-bottom: 3mm;
+      &::before {
+        content: '';
+        width: 10mm;
+        height: 1mm;
+        background: var(--accent);
+      }
     }
-    header img {
-      width: 100%;
-      margin-block-start: 12mm;
-      max-height: 160mm;
-      object-fit: cover;
+    .note,
+    .terms,
+    figcaption,
+    .plant-list {
+      font-size: 9pt;
     }
-    .plates {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 5mm;
-      margin-block: 6mm;
-    }
-    .botanical {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .botanical img {
-      height: 35mm;
-    }
-    .intro-plates {
-      grid-template-columns: 1fr;
-    }
-    .intro-plates img {
-      height: 80mm;
-    }
+    .story,
+    #investment,
+    .closing,
+    .plant-list,
+    .scope,
     figure,
-    .line {
-      margin: 0;
+    .price,
+    footer {
       break-inside: avoid;
     }
-    figure img {
+    .story,
+    .scope {
+      margin-bottom: 11mm;
+    }
+    .opening:has(+ .plates) {
+      break-after: avoid;
+    }
+    .with-plan {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6mm;
+      align-items: center;
+    }
+    .drawing img {
       width: 100%;
-      height: 43mm;
+      height: auto;
+      max-height: 100mm;
+      object-fit: contain;
+    }
+    .plates {
+      display: flex;
+      gap: 5mm;
+      margin-top: 5mm;
+      break-inside: avoid;
+    }
+    figure {
+      margin: 0;
+      flex: 2 1 0;
+      min-width: 0;
+    }
+    figure.upright {
+      flex-grow: 1;
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      height: 58mm;
       object-fit: cover;
     }
-    figure.wide {
-      grid-column: span 2;
+    .plates:has(.upright) img {
+      height: 67mm;
     }
-    .wide img {
+    .plates figure:only-child img {
       height: auto;
-      max-height: 108mm;
+      max-height: 78mm;
+    }
+    .plates figure.upright:only-child img {
+      max-height: 110mm;
       object-fit: contain;
     }
     figcaption {
-      font-size: 9pt;
-    }
-    .line {
-      grid-template-columns: minmax(0, 1fr) auto;
-      p {
-        grid-column: span 2;
+      margin-top: 2mm;
+      strong {
+        margin-right: 1mm;
       }
-      padding-block: 3mm;
-      border-block-start: 0.25mm solid currentColor;
-      gap: 0;
+    }
+    .plant-list {
+      margin-top: 6mm;
+      h3 {
+        margin-bottom: 2mm;
+      }
+    }
+    .price {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6mm;
+      padding-block: 4mm;
+      border-top: 0.25mm solid currentColor;
+      font-variant-numeric: tabular-nums;
+      p {
+        font-size: 9.5pt;
+      }
+    }
+    .price.sum,
+    .price.single {
+      background: var(--surface);
+      color: var(--ink);
+      padding: 5mm;
+      border: 0;
+      align-items: center;
+      > strong {
+        color: var(--accent);
+        font-size: 13pt;
+      }
+      span {
+        font-size: 16pt;
+      }
+    }
+    .terms {
+      margin-top: 4mm;
+    }
+    .closing {
+      margin-top: 13mm;
+    }
+    footer {
+      display: flex;
+      gap: 5mm;
+      align-items: center;
+      margin-top: 7mm;
+      .portrait {
+        width: 20mm;
+      }
+      a {
+        color: inherit;
+      }
     }
   }
 }

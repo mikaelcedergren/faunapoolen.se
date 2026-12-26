@@ -7,27 +7,136 @@ test('customer proposal uses the production shell, private metadata and printabl
   request,
 }) => {
   const code = 'b'.repeat(32);
-  const story = {
-    heading: 'A place to swim',
-    paragraphs: ['Stone steps lead down to the swimming area.'],
-  };
-  const image = { file: 'garden', width: 1440, height: 960, description: 'Garden pool' };
+  const photos = new Map<string, string>();
+  function photo(
+    path: string,
+    description: string,
+    caption = '',
+    detail = '',
+    [width, height] = [1536, 1024],
+  ) {
+    const file = path.split('/').pop()!;
+    photos.set(file, path);
+    return { file, width, height, description, caption, detail };
+  }
   const proposal = {
     heading: 'The lakeside garden',
     dedication: 'For the Andersson family',
-    cover: image,
-    introduction: story,
-    design: { ...story, heading: 'The design', photos: [image] },
-    next: { ...story, heading: 'Next steps' },
+    cover: photo(
+      'editorial/pool-garden-photo',
+      'Stone steps leading into the pool',
+      '',
+      '',
+      [1024, 1536],
+    ),
+    introduction: {
+      label: 'Your garden',
+      heading: 'A swim before breakfast',
+      paragraphs: [
+        'From the kitchen, a short walk across the lawn brings you to the steps. We’ve kept the water close to the house so you can take a dip in the morning and still hear the kettle.',
+      ],
+    },
+    before: photo(
+      'design/woodland',
+      'A sunny lawn by the trees',
+      'Today.',
+      'The open lawn and birches.',
+    ),
+    atmosphere: photo(
+      'evening-deck',
+      'A family sitting by the water',
+      'At dusk.',
+      'A low deck faces the setting sun.',
+    ),
+    design: {
+      heading: 'A sheltered place to sit',
+      paragraphs: [
+        'The deck follows the sunny bank. Broad stone steps lead into deeper water, with a shallow shelf for plants along the far side.',
+      ],
+      plan: photo(
+        'editorial/pool-design-concept',
+        'A plan of the proposed pool and deck',
+        '',
+        '',
+        [1244, 830],
+      ),
+      photos: [
+        photo(
+          'editorial/pool-everyday-morning',
+          'Sitting at the water’s edge',
+          'The deck.',
+          'Low enough to dip your feet in.',
+          [1122, 1402],
+        ),
+        photo(
+          'editorial/nature-pool-evening',
+          'Illuminated submerged steps',
+          'The steps.',
+          'Small lights mark the way out.',
+          [1672, 941],
+        ),
+      ],
+    },
+    planting: {
+      label: 'Planting',
+      heading: 'A green edge to the water',
+      paragraphs: [
+        'Ferns soften the shaded bank. On the sunny side, low clumps of sedge leave the view across the pool open from the deck.',
+      ],
+      photos: [
+        photo('design/border', 'Grasses and boulders along the pool edge', '', '', [660, 213]),
+      ],
+      groups: [
+        { name: 'Shallow shelf', plants: ['Water mint', 'Marsh marigold', 'Tufted sedge'] },
+        { name: 'Shaded bank', plants: ['Lady fern', 'Wood sedge'] },
+      ],
+      listTitle: 'Suggested plants',
+    },
+    water: {
+      label: 'Water',
+      heading: 'A stream among the stones',
+      paragraphs: [
+        'Water returns to the pool over a small fall at the far end. At the deck you’ll hear a gentle ripple.',
+      ],
+      photo: photo('editorial/waterscape-stream', 'Water running over stones between ferns'),
+    },
+    scope: {
+      visible: true,
+      included: 'Excavation, pool construction, filtration, planting and the timber deck.',
+      separate: 'Electrical connection from the house.',
+      undecided: 'The finish of the deck boards.',
+    },
     investment: {
       currency: 'SEK',
-      items: [{ name: 'Swimming pool', detail: 'Stone steps and planting', price: 450000 }],
-      terms: 'Valid for 30 days.',
+      items: [
+        {
+          name: 'Swimming pool',
+          detail: 'Excavation, lining, steps and filtration',
+          price: 340000,
+        },
+        {
+          name: 'Deck and lighting',
+          detail: 'Timber platform and recessed step lights',
+          price: 65000,
+        },
+        {
+          name: 'Stream and planting',
+          detail: 'Stonework, marginal plants and ferns',
+          price: 45000,
+        },
+      ],
+      terms: 'Sample quotation. Prices exclude VAT. The offer is valid for 30 days.',
+    },
+    next: {
+      heading: 'Let’s walk the garden together',
+      paragraphs: [
+        'On our next visit we’ll mark the waterline on the lawn and try two timber samples beside the house. You can then choose the finish and confirm the start date.',
+      ],
     },
     contact: {
-      name: 'Project team',
-      shortName: 'the team',
-      role: 'Design',
+      name: 'Benjamin Rehmie',
+      shortName: 'Ben',
+      role: 'Project director',
       photo: '/assets/images/faunapoolen/team/benjamin-rehmie-400.webp',
     },
     downloadable: true,
@@ -42,12 +151,14 @@ test('customer proposal uses the production shell, private metadata and printabl
   await page.route('**/_proposal/' + code + '/proposal.json', (route) =>
     route.fulfill({ json: proposal }),
   );
-  const photo = await readFile(
-    resolve(import.meta.dirname, '../public/assets/images/faunapoolen/evening-deck.webp'),
-  );
-  await page.route('**/_proposal/' + code + '/garden.webp', (route) =>
-    route.fulfill({ body: photo, contentType: 'image/webp' }),
-  );
+  for (const [file, path] of photos) {
+    const body = await readFile(
+      resolve(import.meta.dirname, '../public/assets/images/faunapoolen/' + path + '.webp'),
+    );
+    await page.route('**/_proposal/' + code + '/' + file + '.webp', (route) =>
+      route.fulfill({ body, contentType: 'image/webp' }),
+    );
+  }
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/proposal/' + code);
   await expect(page.getByRole('heading', { name: proposal.heading })).toBeVisible();
@@ -66,20 +177,32 @@ test('customer proposal uses the production shell, private metadata and printabl
     await page.screenshot({ animations: 'disabled' }),
     { mode: 0o600 },
   );
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.emulateMedia({ media: 'print' });
   await page.reload();
   await expect(page.locator('.paper #investment')).toContainText('450,000');
-  await page.evaluate(async () => {
-    document.documentElement.classList.replace('theme-aqua', 'theme-light');
-    await document.fonts.ready;
-    for (const image of document.images) await image.decode();
-  });
-  const pdf = await page.pdf({
-    format: 'A4',
-    margin: { top: '12mm', bottom: '12mm', left: '12mm', right: '12mm' },
-  });
+  const paper = page.locator('.paper');
+  await expect(paper).toHaveAttribute('data-print', 'ready');
+  await expect(paper.locator('[data-photo]')).toHaveCount(photos.size);
+  await expect(paper.locator('img')).toHaveCount(photos.size + 2);
+  const options = { format: 'A4', printBackground: true, preferCSSPageSize: true } as const;
+  const pdf = await page.pdf(options);
   expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
-  expect(pdf.length).toBeGreaterThan(10000);
+  // The pinned Chromium PDF writer emits a page dictionary for each sheet.
+  // Check the file itself so a new blank page cannot pass a DOM-only check.
+  const pageCount = (bytes: Buffer) => bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length;
+  expect(pageCount(pdf)).toBe(4);
+  expect(pdf.length).toBeLessThan(32 * 1024 ** 2);
+  expect(
+    await paper
+      .locator('img')
+      .evaluateAll((images) =>
+        images.every((image) => image instanceof HTMLImageElement && image.naturalWidth > 0),
+      ),
+  ).toBe(true);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(
+    'light',
+  );
   await writeFile(
     resolve(root, 'proposal-print.png'),
     await page.screenshot({ animations: 'disabled' }),
@@ -100,5 +223,30 @@ test('customer proposal uses the production shell, private metadata and printabl
   const file = await download;
   expect(file.suggestedFilename()).toBe('Faunapoolen.pdf');
   expect((await readFile(await file.path())).equals(pdf)).toBe(true);
+  await page.emulateMedia({ media: 'print' });
+  const short = {
+    ...proposal,
+    before: undefined,
+    atmosphere: undefined,
+    planting: undefined,
+    water: undefined,
+    scope: undefined,
+    design: { ...proposal.design, plan: undefined, photos: [] },
+    investment: { ...proposal.investment, items: proposal.investment.items.slice(0, 1) },
+  };
+  await page.route('**/_proposal/' + code + '/proposal.json', (route) =>
+    route.fulfill({ json: short }),
+  );
+  await page.reload();
+  await expect(paper).toHaveAttribute('data-print', 'ready');
+  await expect(paper.locator('[data-photo]')).toHaveCount(1);
+  const shortPdf = await page.pdf(options);
+  expect(pageCount(shortPdf)).toBe(2);
+  await writeFile(resolve(root, 'proposal-short.pdf'), shortPdf, { mode: 0o600 });
+  await page.route('**/_proposal/' + code + '/' + proposal.cover.file + '.webp', (route) =>
+    route.fulfill({ status: 404 }),
+  );
+  await page.reload();
+  await expect(paper).toHaveAttribute('data-print', 'failed');
   expect(errors).toEqual([]);
 });
