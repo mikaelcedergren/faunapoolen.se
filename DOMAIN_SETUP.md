@@ -34,6 +34,10 @@ explicit hosting change.
 
 Old administrator bookmarks redirect to AquaHub. The website has no sign-in API, database or delivery worker. Use AquaHub for backups and recovery of active records. Keep historical recovery copies separate.
 
+## Private proposals
+
+The customer URL is `/proposal/<code>`. Aqua Hub must confirm a current publication before the website serves the application shell. Its scoped API supplies the snapshot, selected images and matching PDF. The separate `/proposal/draft` shell receives content only from the signed-in Aqua Hub window. Keep these paths outside the sitemap, prerender and response cache. Test the public route, download, update and withdrawal with synthetic records only.
+
 ## Verification
 
 Use the paired release workflow for browser and server changes. Check the home page, the public package feed, legacy redirects and the absence of local sign-in endpoints. Do not send live test enquiries without authorization.

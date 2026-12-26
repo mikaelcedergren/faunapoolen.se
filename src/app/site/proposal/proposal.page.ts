@@ -49,6 +49,7 @@ export class ProposalPage {
   protected readonly project = this.route.data['proposal'] as Proposal;
   protected readonly path = '/' + this.route.url.map((s) => s.path).join('/');
   private readonly directory = this.route.data['directory'] as string;
+  private readonly images: Map<string, string> = this.route.data['images'];
   protected readonly print = window.matchMedia('print').matches && this.project.downloadable;
   protected readonly pdf = this.project.downloadable ? this.directory + 'proposal.pdf' : undefined;
   protected readonly printChapters = [
@@ -83,7 +84,7 @@ export class ProposalPage {
   };
 
   protected source(photo: Photograph) {
-    return this.directory + photoFile(photo);
+    return this.images.get(photoFile(photo)) ?? this.directory + photoFile(photo);
   }
 
   protected candidates(photo: Photograph, portrait = false) {

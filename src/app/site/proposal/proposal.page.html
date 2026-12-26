@@ -103,22 +103,24 @@
         />
         <span cxMastheadName>Faunapoolen</span>
       </a>
-      <cx-button
-        actions
-        class="cx-hide-mobile"
-        text="Download PDF"
-        icon="download"
-        [href]="pdf"
-        [disabled]="!pdf"
-      />
-      <cx-button
-        actions
-        class="cx-hide-desktop"
-        ariaLabel="Download PDF"
-        icon="download"
-        [href]="pdf"
-        [disabled]="!pdf"
-      />
+      @if (pdf) {
+        <cx-button
+          actions
+          class="cx-hide-mobile"
+          text="Download PDF"
+          icon="download"
+          [href]="pdf"
+        />
+      }
+      @if (pdf) {
+        <cx-button
+          actions
+          class="cx-hide-desktop"
+          ariaLabel="Download PDF"
+          icon="download"
+          [href]="pdf"
+        />
+      }
       <cx-button actions text="View offer" [href]="path + '#investment'" mood="accent" />
     </cx-masthead>
     <main>

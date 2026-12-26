@@ -81,7 +81,7 @@ test('one currency applies to every item and the total, without conversion', () 
   }
 });
 
-test('the preview only resolves a complete local link and keeps the record out of public metadata', async (t) => {
+test('the preview only resolves a complete link on the site or loopback and keeps the record out of public metadata', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', async () =>
     Response.json({ heading: 'Garden' }),
   );
@@ -101,6 +101,10 @@ test('the preview only resolves a complete local link and keeps the record out o
   assert.equal(result.data.proposal.heading, 'Garden');
   assert.equal(fetch.mock.calls[0].arguments[0], '/_proposal/' + code + '/proposal.json');
   assert.equal(fetch.mock.calls[0].arguments[1].cache, 'no-store');
+  assert.equal(
+    (await previewRoute(new URL('https://faunapoolen.se/proposal/' + code))).data.seo.private,
+    true,
+  );
   fetch.mock.mockImplementation(async () => new Response('<html></html>'));
   assert.equal(await previewRoute(new URL(local + code)), undefined);
 });

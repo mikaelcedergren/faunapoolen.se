@@ -288,3 +288,48 @@ test('AquaHub is required in shared modes and public enquiries wait for the matc
   assert.equal((await send(env.appOrigin)).status, 503);
   assert.deepEqual(seen, [id, id]);
 });
+
+test('only published files pass through the site API, with private headers and attachment delivery', async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'proposal-test-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const directory = path.join(root, 'dist', 'browser');
+  writeFixture(directory);
+  fs.writeFileSync(path.join(directory, 'index.csr.html'), '<p>Proposal shell</p>');
+  const env = createEnvironment(root, directory);
+  const fixture = express();
+  const code = 'c'.repeat(32);
+  let published = true;
+  fixture.get('/api/sites/faunapoolen/v1/proposals/:code/:file', (req, res) => {
+    if (req.get('Authorization') !== 'Bearer synthetic' || req.get('cookie'))
+      return res.sendStatus(401);
+    if (req.params.code !== code || !published) return res.sendStatus(404);
+    if (req.params.file === 'proposal.json') return res.json({ heading: 'Garden' });
+    if (req.params.file === 'proposal.pdf')
+      return res.attachment('Faunapoolen.pdf').send(Buffer.from('%PDF-1.7'));
+    return res.sendStatus(404);
+  });
+  const origin = await start(fixture, t);
+  const client = createSiteClient(Number(new URL(origin).port), 'synthetic');
+  const site = await start(
+    publicApplication(env, undefined, createFaunapoolenBrowserServing(env), client),
+    t,
+  );
+  const get = (url: string) => fetch(site + url, { headers: { cookie: 'browser=private' } });
+  const page = await get('/proposal/' + code);
+  assert.equal(await page.text(), '<p>Proposal shell</p>');
+  const file = '/_proposal/' + code + '/';
+  const pdf = await get(file + 'proposal.pdf');
+  assert.equal(await pdf.text(), '%PDF-1.7');
+  assert.match(pdf.headers.get('content-disposition') ?? '', /attachment/);
+  for (const response of [page, pdf, await get(file + 'proposal.json')]) {
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('cache-control') ?? '', /no-store/);
+    assert.equal(response.headers.get('x-accel-expires'), '0');
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+    assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
+  }
+  assert.equal((await get(file + 'private.txt')).status, 404);
+  published = false;
+  for (const url of ['/proposal/' + code, file + 'proposal.json', file + 'proposal.pdf'])
+    assert.equal((await get(url)).status, 404);
+});

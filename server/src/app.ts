@@ -1,3 +1,4 @@
+import { mountProposals } from './proposals.js';
 import type { SiteClient } from './aquahub.js';
 import { submission } from './enquiry-service.js';
 import compression from 'compression';
@@ -64,6 +65,7 @@ export function publicApplication(
     'social-posts': prefix + '/social',
     enquiries: prefix + '/enquiries',
   });
+  mountProposals(app, hub, browser, environment.isProduction);
   const origin = createOriginGuard({
     allowedOrigins: environment.mutationOrigins,
     allowMissingOrigin: false,
