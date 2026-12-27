@@ -62,13 +62,14 @@ test('responsive pictures keep the full file for enlargement and separate portra
 });
 
 test('scope is opt-in and only populated groups appear above the offer', () => {
+  const design = { heading: 'Design', paragraphs: [], photos: [] };
   for (const scope of [
     undefined,
     { visible: false, included: 'Private draft' },
     { visible: true, separate: '  ' },
   ]) {
     assert.deepEqual(scopeSummary(scope), []);
-    assert.ok(!chapters({ scope }).some((c) => c.id === 'scope'));
+    assert.ok(!chapters({ design, scope }).some((c) => c.id === 'scope'));
   }
   const scope = { visible: true, included: ' Stream ', separate: 'Deck', undecided: '   ' };
   assert.deepEqual(
@@ -76,7 +77,7 @@ test('scope is opt-in and only populated groups appear above the offer', () => {
     ['Stream', 'Deck'],
   );
   assert.deepEqual(
-    chapters({ scope })
+    chapters({ design, scope })
       .slice(-3)
       .map((c) => c.id),
     ['scope', 'investment', 'next'],

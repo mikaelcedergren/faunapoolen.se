@@ -14,7 +14,9 @@
           Faunapoolen
         </div>
         <div class="title">
-          <p>{{ project.dedication }}</p>
+          @if (project.dedication) {
+            <p>{{ project.dedication }}</p>
+          }
           <h1 class="cx-font-serif cx-font-regular">{{ project.heading }}</h1>
         </div>
       </header>
@@ -237,7 +239,9 @@
         [overlayOpacity]="40"
         [fadeBottom]="true"
       >
-        <p context class="dedication">{{ project.dedication }}</p>
+        @if (project.dedication) {
+          <p context class="dedication">{{ project.dedication }}</p>
+        }
         @if (project.cover) {
           <picture media>
             @if (candidates(project.cover, true); as portrait) {
@@ -259,9 +263,11 @@
         }
         <cx-button
           actions
-          text="Explore the garden"
-          [transparent]="true"
-          appendIcon="arrow-down"
+          icon="arrow-down"
+          size="large"
+          mood="accent"
+          [rounded]="true"
+          ariaLabel="Go to introduction"
           [href]="path + '#design'"
         />
       </cx-hero>

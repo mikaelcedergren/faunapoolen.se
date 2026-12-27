@@ -162,6 +162,11 @@ test('customer proposal uses the production shell, private metadata and printabl
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/proposal/' + code);
   await expect(page.getByRole('heading', { name: proposal.heading })).toBeVisible();
+  await expect(page.locator('cx-hero .dedication')).toHaveText(proposal.dedication);
+  const introLink = page.getByRole('link', { name: 'Go to introduction' });
+  await expect(introLink).toHaveAttribute('href', '/proposal/' + code + '#design');
+  await expect(introLink).toHaveText('');
+  await expect(introLink.locator('cx-icon')).toBeVisible();
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex, nofollow');
   await expect(page.locator('link[rel=canonical]')).toHaveCount(0);
   await expect(page.locator('a[href$="proposal.pdf"]').first()).toHaveAttribute(
@@ -229,6 +234,7 @@ test('customer proposal uses the production shell, private metadata and printabl
   await writeFile(resolve(root, 'proposal-sample.pdf'), pdf, { mode: 0o600 });
   const extended = {
     ...proposal,
+    dedication: '',
     design: {
       ...proposal.design,
       technicalPlan: { ...proposal.before, caption: 'Project plans', description: 'Site drawing' },
@@ -256,6 +262,7 @@ test('customer proposal uses the production shell, private metadata and printabl
   await expect(paper).toHaveAttribute('data-print', 'ready');
   await expect(paper.locator('[data-photo]')).toHaveCount(photos.size);
   await expect(paper.getByAltText('Site drawing')).toHaveCSS('object-fit', 'contain');
+  await expect(paper.locator('.title p')).toHaveCount(0);
   for (const copy of [
     extended.design.technicalPlan.caption,
     extended.vision,
@@ -268,6 +275,8 @@ test('customer proposal uses the production shell, private metadata and printabl
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
   await expect(page.locator('#vision')).toHaveText(extended.vision);
+  await expect(page.locator('cx-hero .dedication')).toHaveCount(0);
+  await expect(introLink).toBeVisible();
   await expect(page.locator('#lifestyle')).toContainText('Breakfast by the lake.');
   await expect(page.locator('#atmosphere')).toContainText('At dusk.');
   await expect(page.locator('#scope')).toContainText('Learning to care for your pond.');
