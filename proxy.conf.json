@@ -1,4 +1,8 @@
 {
+  "^/api/admin/faunapoolen/proposals/[a-f0-9-]{36}/preview/(?:proposal\\.json|[\\w-]{1,100}\\.(?:avif|webp))$": {
+    "target": "http://127.0.0.1:4325",
+    "changeOrigin": true
+  },
   "^/(?:_proposal/|api(?:/|[?]|$)|(?:[a-z]{2}/)?admin(?:/|[?]|$))": {
     "target": "http://127.0.0.1:4241",
     "secure": false

@@ -33,6 +33,9 @@
                 @for (paragraph of chapter.paragraphs; track $index) {
                   <p>{{ paragraph }}</p>
                 }
+                <ng-container
+                  *ngTemplateOutlet="printParts; context: { $implicit: chapter.parts }"
+                />
                 @if ($index === 1 && project.design.note) {
                   <p class="note">{{ project.design.note }}</p>
                 }
@@ -65,6 +68,9 @@
                 }
               </div>
             }
+            @if ($first && project.vision) {
+              <p class="vision cx-font-serif">{{ project.vision }}</p>
+            }
             @if ($index === 2 && project.planting && project.planting.groups.length) {
               <div class="plant-list">
                 <h3>{{ project.planting.listTitle || 'Full planting list' }}</h3>
@@ -76,8 +82,45 @@
               </div>
             }
           </section>
+          @if ($index === 1 && project.design.technicalPlan; as drawing) {
+            <figure class="technical-plan">
+              <img [src]="source(drawing)" [alt]="drawing.description" />
+              <ng-container *ngTemplateOutlet="caption; context: { $implicit: drawing }" />
+            </figure>
+          }
+          @if ($first && separateScene) {
+            <section class="story">
+              @if (project.lifestyle; as lifestyle) {
+                <h2 class="cx-font-serif cx-font-regular">{{ lifestyle.heading }}</h2>
+                <ng-container
+                  *ngTemplateOutlet="printParts; context: { $implicit: lifestyle.parts }"
+                />
+              }
+              @if (project.atmosphere; as scene) {
+                <figure class="reveal">
+                  <img
+                    data-photo
+                    [src]="source(scene)"
+                    [alt]="scene.description"
+                    [style.object-position]="scene.focus || null"
+                  />
+                  @if (scene.caption) {
+                    <figcaption class="cx-font-serif">{{ scene.caption }}</figcaption>
+                  }
+                </figure>
+              }
+            </section>
+          }
         }
       }
+      <ng-template #printParts let-parts>
+        @for (part of parts; track $index) {
+          <div class="part">
+            <h3>{{ part.heading }}</h3>
+            <p>{{ part.text }}</p>
+          </div>
+        }
+      </ng-template>
       <ng-template #caption let-photo>
         @if (photo.caption || photo.detail) {
           <figcaption>
@@ -85,47 +128,58 @@
           </figcaption>
         }
       </ng-template>
-      <section id="investment">
-        @if (scope.length) {
-          <div class="scope">
-            <h2 class="cx-font-serif cx-font-regular">What’s included?</h2>
-            @for (group of scope; track group.heading) {
-              <p>
-                <strong>{{ group.heading }}</strong> · {{ group.detail }}
-              </p>
-            }
-          </div>
-        }
-        <h2 class="cx-font-serif cx-font-regular">Your investment</h2>
-        @for (item of quote.items; track $index) {
-          <div class="price" [class.single]="quote.items.length === 1">
-            <div>
-              <strong>{{ item.name }}</strong>
-              @if (item.detail) {
-                <p>{{ item.detail }}</p>
-              }
+      @if (showScope) {
+        <div class="scope">
+          <h2 class="cx-font-serif cx-font-regular">
+            {{ project.scope?.heading || 'What’s included?' }}
+          </h2>
+          @if (project.scope?.introduction; as introduction) {
+            <p>{{ introduction }}</p>
+          }
+          @for (group of scope; track $index) {
+            <div class="part">
+              <h3>{{ group.heading }}</h3>
+              <p>{{ group.detail }}</p>
             </div>
-            <strong>{{ item.amount }}</strong>
-          </div>
-        }
-        @if (quote.items.length > 1) {
-          <div class="price sum">
-            <span class="cx-font-serif">Total</span><strong>{{ quote.total }}</strong>
-          </div>
-        }
-        <p class="terms">{{ project.investment.terms }}</p>
+          }
+        </div>
+      }
+      <section id="investment">
+        <div class="offer">
+          <h2 class="cx-font-serif cx-font-regular">Your investment</h2>
+          @for (item of quote.items; track $index) {
+            <div class="price" [class.single]="quote.items.length === 1">
+              <div>
+                <strong>{{ item.name }}</strong>
+                @if (item.detail) {
+                  <p>{{ item.detail }}</p>
+                }
+              </div>
+              <strong>{{ item.amount }}</strong>
+            </div>
+          }
+          @if (quote.items.length > 1) {
+            <div class="price sum">
+              <span class="cx-font-serif">Total</span><strong>{{ quote.total }}</strong>
+            </div>
+          }
+          <p class="terms">{{ project.investment.terms }}</p>
+        </div>
         <div class="closing">
           <h2 class="cx-font-serif cx-font-regular">{{ project.next.heading }}</h2>
           @for (paragraph of project.next.paragraphs; track $index) {
             <p>{{ paragraph }}</p>
           }
+          <ng-container
+            *ngTemplateOutlet="printParts; context: { $implicit: project.next.parts }"
+          />
           <footer>
             <img class="portrait" [src]="project.contact.photo" [alt]="project.contact.name" />
             <div>
               <strong>{{ project.contact.name }}</strong> · {{ project.contact.role }}
               <p>
                 <a [href]="contact.emailHref">{{ contact.email }}</a> ·
-                <a [href]="contact.phoneHref">{{ contact.phone }}</a>
+                <a [href]="contact.phoneHref">{{ contact.phone }}</a> · www.faunapoolen.se
               </p>
             </div>
           </footer>
@@ -216,9 +270,11 @@
         <div class="chapter">
           <div data-cx-reveal-section class="intro" [class.solo]="!project.before">
             <cx-stack gap="lg">
-              <p cxReveal="fade" class="cx-text-accent">
-                {{ project.introduction.label || 'Your garden' }}
-              </p>
+              @if (project.introduction.label !== project.introduction.heading) {
+                <p cxReveal="fade" class="cx-text-accent">
+                  {{ project.introduction.label || 'Your garden' }}
+                </p>
+              }
               <h2
                 cxReveal="rise"
                 cxRevealOrder="follow"
@@ -230,6 +286,9 @@
               @for (paragraph of project.introduction.paragraphs; track paragraph) {
                 <p cxReveal="rise" cxRevealOrder="last" class="cx-editorial">{{ paragraph }}</p>
               }
+              <ng-container
+                *ngTemplateOutlet="parts; context: { $implicit: project.introduction.parts }"
+              />
             </cx-stack>
             @if (photos.before.length) {
               <cx-image-gallery
@@ -241,6 +300,23 @@
             }
           </div>
         </div>
+        @if (project.vision; as vision) {
+          <div id="vision" class="chapter cx-scroll-target fp-band" data-cx-reveal-section>
+            <p class="vision fp-subheading cx-font-serif" cxReveal="rise">{{ vision }}</p>
+          </div>
+        }
+        @if (project.lifestyle; as lifestyle) {
+          <div id="lifestyle" class="chapter cx-scroll-target" data-cx-reveal-section>
+            <cx-stack gap="xl">
+              <h2 cxReveal="rise" class="fp-heading cx-font-serif cx-font-regular">
+                {{ lifestyle.heading }}
+              </h2>
+              <ng-container
+                *ngTemplateOutlet="parts; context: { $implicit: lifestyle.parts, columns: 3 }"
+              />
+            </cx-stack>
+          </div>
+        }
         @if (project.atmosphere; as scene) {
           <figure id="atmosphere" class="scene" data-cx-reveal-section>
             <div cxParallax cxParallaxStrength="strong" cxReveal="settle">
@@ -254,18 +330,33 @@
                 decoding="async"
               />
             </div>
+            @if (scene.caption) {
+              <figcaption class="fp-heading cx-font-serif">
+                <span cxReveal="rise">{{ scene.caption }}</span>
+              </figcaption>
+            }
           </figure>
         }
         <div id="concept" data-cx-reveal-section class="chapter">
           <cx-stack gap="2xl">
             <div class="intro" [class.solo]="!project.design.plan">
               <cx-stack gap="lg">
+                @if (
+                  project.design.label &&
+                  project.design.label !== 'Design' &&
+                  project.design.label !== project.design.heading
+                ) {
+                  <p cxReveal="fade" class="cx-text-accent">{{ project.design.label }}</p>
+                }
                 <h2 cxReveal="rise" class="fp-heading cx-font-serif cx-font-regular">
                   {{ project.design.heading }}
                 </h2>
                 @for (paragraph of project.design.paragraphs; track paragraph) {
                   <p cxReveal="rise" cxRevealOrder="last" class="cx-editorial">{{ paragraph }}</p>
                 }
+                <ng-container
+                  *ngTemplateOutlet="parts; context: { $implicit: project.design.parts }"
+                />
                 @if (project.design.note) {
                   <p cxReveal="fade" cxRevealOrder="last" class="fp-body-sm cx-text-muted">
                     {{ project.design.note }}
@@ -276,7 +367,7 @@
                 <cx-image-gallery
                   class="plan"
                   [images]="photos.plan"
-                  ariaLabel="Garden plan"
+                  ariaLabel="Garden illustration"
                   radius="large"
                   motion="settle"
                 >
@@ -308,6 +399,18 @@
               />
             }
           </cx-stack>
+          @if (photos.technicalPlan.length) {
+            <div id="project-plan" class="cx-scroll-target plan-section" data-cx-reveal-section>
+              <cx-image-gallery
+                [images]="photos.technicalPlan"
+                [columns]="1"
+                [columnsMobile]="1"
+                ariaLabel="Project plans"
+                radius="large"
+                motion="settle"
+              />
+            </div>
+          }
         </div>
       </section>
 
@@ -394,7 +497,7 @@
         </section>
       }
 
-      @if (scope.length) {
+      @if (showScope) {
         <section
           id="scope"
           class="cx-scroll-target chapter"
@@ -403,10 +506,15 @@
         >
           <div class="estimate">
             <h2 cxReveal="rise" class="fp-heading cx-font-serif cx-font-regular" id="scope-heading">
-              What’s included?
+              {{ project.scope?.heading || 'What’s included?' }}
             </h2>
             <cx-stack gap="lg">
-              @for (group of scope; track group.heading) {
+              @if (project.scope?.introduction; as introduction) {
+                <p cxReveal="rise" cxRevealOrder="follow" class="cx-editorial">
+                  {{ introduction }}
+                </p>
+              }
+              @for (group of scope; track $index) {
                 <cx-stack gap="sm" cxReveal="rise" cxRevealOrder="follow">
                   <h3 class="cx-text-title-2">{{ group.heading }}</h3>
                   <p class="cx-editorial">{{ group.detail }}</p>
@@ -477,9 +585,28 @@
       </section>
     </main>
 
+    <ng-template #parts let-items let-columns="columns">
+      @if (items?.length) {
+        <cx-grid
+          [columns]="columns ? (items.length < columns ? items.length : columns) : 1"
+          [columnsMobile]="1"
+          gap="xl"
+        >
+          @for (part of items; track $index) {
+            <cx-stack gap="sm" cxReveal="rise" cxRevealOrder="follow">
+              <h3 class="cx-text-title-2">{{ part.heading }}</h3>
+              <p class="cx-editorial">{{ part.text }}</p>
+            </cx-stack>
+          }
+        </cx-grid>
+      }
+    </ng-template>
+
     <ng-template #story let-content let-id="id" let-label="label">
-      <cx-stack gap="md" class="copy">
-        <p cxReveal="fade" class="cx-text-accent">{{ content.label || label }}</p>
+      <cx-stack gap="md" [class.copy]="!content.parts?.length || id === 'next'">
+        @if (content.label !== content.heading) {
+          <p cxReveal="fade" class="cx-text-accent">{{ content.label || label }}</p>
+        }
         <h2
           cxReveal="rise"
           cxRevealOrder="follow"
@@ -491,6 +618,15 @@
         @for (paragraph of content.paragraphs; track paragraph) {
           <p cxReveal="rise" cxRevealOrder="last" class="cx-editorial">{{ paragraph }}</p>
         }
+        <ng-container
+          *ngTemplateOutlet="
+            parts;
+            context: {
+              $implicit: content.parts,
+              columns: id === 'planting' || id === 'materials' ? 3 : 1,
+            }
+          "
+        />
       </cx-stack>
     </ng-template>
   }

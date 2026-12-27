@@ -34,9 +34,19 @@ async function draft() {
 }
 
 export async function previewRoute(location: Location): Promise<Route | undefined> {
-  const code = /^\/proposal\/([\w-]{32}|draft)\/?$/.exec(location.pathname)?.[1];
+  // Only the loopback Angular proxy can reach the session-protected preview.
+  // Published URLs always use the selected public revision, even in development.
+  const draftId =
+    location.origin === 'http://127.0.0.1:4240'
+      ? /^\/proposal\/draft\/([a-f0-9-]{36})\/?$/.exec(location.pathname)?.[1]
+      : undefined;
+  const code = draftId
+    ? 'draft/' + draftId
+    : /^\/proposal\/([\w-]{32}|draft)\/?$/.exec(location.pathname)?.[1];
   if (!code || !['127.0.0.1', 'localhost', 'faunapoolen.se'].includes(location.hostname)) return;
-  const directory = '/_proposal/' + code + '/';
+  const directory = draftId
+    ? '/api/admin/faunapoolen/proposals/' + draftId + '/preview/'
+    : '/_proposal/' + code + '/';
   let proposal: Proposal;
   const images = new Map<string, string>();
   if (code === 'draft') {
@@ -50,6 +60,14 @@ export async function previewRoute(location: Location): Promise<Route | undefine
       cache: 'no-store',
       referrerPolicy: 'no-referrer',
     });
+    if (draftId && response.status === 401) {
+      location.replace(
+        'http://127.0.0.1:4325/admin/platforms/faunapoolen/proposals?preview=' +
+          draftId +
+          location.hash,
+      );
+      return;
+    }
     if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return;
     proposal = await response.json();
   }

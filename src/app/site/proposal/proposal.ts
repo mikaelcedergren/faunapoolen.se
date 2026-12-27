@@ -37,7 +37,12 @@ export function photoCandidates(
   return candidates.join(', ');
 }
 
+interface Subsection {
+  heading: string;
+  text: string;
+}
 interface Story {
+  parts?: Subsection[];
   label?: string;
   heading: string;
   paragraphs: string[];
@@ -54,13 +59,18 @@ export interface Proposal {
   heading: string;
   dedication: string;
   introduction: Story;
+  vision?: string;
+  lifestyle?: { heading: string; parts: Subsection[] };
   before?: Photograph;
-  design: Gallery & { plan?: Photograph; note?: string };
+  design: Gallery & { plan?: Photograph; technicalPlan?: Photograph; note?: string };
   planting?: Gallery & { listTitle?: string; groups: { name: string; plants: string[] }[] };
   materials?: Gallery;
   water?: Story & { photo: Photograph };
   scope?: {
     visible: boolean;
+    heading?: string;
+    introduction?: string;
+    parts?: Subsection[];
     included?: string;
     separate?: string;
     undecided?: string;
@@ -77,22 +87,30 @@ export interface Proposal {
 export function scopeSummary(scope: Proposal['scope']) {
   if (!scope?.visible) return [];
   return [
+    ...(scope.parts ?? []).map((part) => ({ heading: part.heading, detail: part.text })),
     { heading: 'Included', detail: scope.included?.trim() },
     { heading: 'Quoted separately', detail: scope.separate?.trim() },
     { heading: 'Still to decide', detail: scope.undecided?.trim() },
   ].filter((group) => group.detail);
 }
 
+export function hasScope(scope: Proposal['scope']) {
+  return !!(scope?.visible && (scope.introduction?.trim() || scopeSummary(scope).length));
+}
+
 export function chapters(project: Proposal) {
   return [
     { id: 'start', label: 'Overview' },
     { id: 'design', label: 'Design' },
+    ...(project.design.technicalPlan ? [{ id: 'project-plan', label: 'Project plans' }] : []),
     ...(project.planting ? [{ id: 'planting', label: project.planting.label || 'Planting' }] : []),
     ...(project.materials
       ? [{ id: 'materials', label: project.materials.label || 'Materials' }]
       : []),
     ...(project.water ? [{ id: 'water', label: project.water.label || 'Water' }] : []),
-    ...(scopeSummary(project.scope).length ? [{ id: 'scope', label: 'What’s included?' }] : []),
+    ...(hasScope(project.scope)
+      ? [{ id: 'scope', label: project.scope?.heading ? 'Scope' : 'What’s included?' }]
+      : []),
     { id: 'investment', label: 'Investment' },
     { id: 'next', label: 'Next steps' },
   ];

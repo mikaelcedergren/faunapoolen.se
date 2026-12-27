@@ -227,6 +227,73 @@ test('customer proposal uses the production shell, private metadata and printabl
     { mode: 0o600 },
   );
   await writeFile(resolve(root, 'proposal-sample.pdf'), pdf, { mode: 0o600 });
+  const extended = {
+    ...proposal,
+    design: {
+      ...proposal.design,
+      technicalPlan: { ...proposal.before, caption: 'Project plans', description: 'Site drawing' },
+    },
+    vision: 'A garden for three generations.',
+    lifestyle: {
+      heading: 'A day outside',
+      parts: [{ heading: 'Morning', text: 'Breakfast by the lake.' }],
+    },
+    scope: {
+      visible: true,
+      heading: 'The works',
+      introduction: 'From start to finish',
+      parts: [{ heading: 'Handover', text: 'Learning to care for your pond.' }],
+    },
+    next: {
+      ...proposal.next,
+      parts: [{ heading: 'Approvals', text: 'Review the plans together.' }],
+    },
+  };
+  await page.route('**/_proposal/' + code + '/proposal.json', (route) =>
+    route.fulfill({ json: extended }),
+  );
+  await page.reload();
+  await expect(paper).toHaveAttribute('data-print', 'ready');
+  await expect(paper.locator('[data-photo]')).toHaveCount(photos.size);
+  await expect(paper.getByAltText('Site drawing')).toHaveCSS('object-fit', 'contain');
+  for (const copy of [
+    extended.design.technicalPlan.caption,
+    extended.vision,
+    extended.lifestyle.parts[0].text,
+    extended.scope.heading,
+    extended.next.parts[0].text,
+  ])
+    await expect(paper).toContainText(copy);
+  await page.emulateMedia({ media: 'screen', reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(page.locator('#vision')).toHaveText(extended.vision);
+  await expect(page.locator('#lifestyle')).toContainText('Breakfast by the lake.');
+  await expect(page.locator('#atmosphere')).toContainText('At dusk.');
+  await expect(page.locator('#scope')).toContainText('Learning to care for your pond.');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  const block = page
+    .locator('#lifestyle cx-grid cx-stack')
+    .filter({ hasText: 'Breakfast by the lake.' });
+  await expect(block).toHaveCSS('opacity', '0');
+  await block.evaluate((el) => {
+    window.scrollBy({
+      top: el.getBoundingClientRect().top - innerHeight * 0.75,
+      behavior: 'instant',
+    });
+  });
+  await expect(block).toHaveCSS('animation-name', 'cx-reveal-rise');
+  await expect(block).toHaveCSS('opacity', '1');
+  await page.locator('#project-plan').scrollIntoViewIfNeeded();
+  await expect(block).toHaveCSS('opacity', '0');
+  await page.locator('#project-plan img').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(block).toHaveCSS('opacity', '1');
+  await expect(block).toHaveCSS('animation-name', 'none');
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.route('**/_proposal/' + code + '/proposal.pdf', (route) =>
     route.fulfill({
       body: pdf,

@@ -125,6 +125,33 @@ test('the preview only resolves a complete link on the site or loopback and keep
   assert.equal(await previewRoute(new URL(local + code)), undefined);
 });
 
+test('direct draft previews stay on the registered dev origin and require a session', async (t) => {
+  const id = '12345678-0000-4000-8000-0123456789ab';
+  const path = '/proposal/draft/' + id;
+  const url = new URL(path + '#vision', 'http://127.0.0.1:4240');
+  const fetch = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ vision: 'After a swim', downloadable: false }),
+  );
+  for (const origin of ['https://faunapoolen.se', 'http://127.0.0.1:4241']) {
+    assert.equal(await previewRoute(new URL(path, origin)), undefined);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+  const route = await previewRoute(url);
+  assert.equal(route.path, path.slice(1));
+  assert.equal(route.data.seo.private, true);
+  assert.equal(route.data.proposal.vision, 'After a swim');
+  assert.equal(route.data.proposal.downloadable, false);
+  assert.equal(route.data.directory, '/api/admin/faunapoolen/proposals/' + id + '/preview/');
+  assert.equal(fetch.mock.calls[0].arguments[0], route.data.directory + 'proposal.json');
+  fetch.mock.mockImplementation(async () => new Response(null, { status: 401 }));
+  url.replace = t.mock.fn();
+  assert.equal(await previewRoute(url), undefined);
+  assert.equal(
+    url.replace.mock.calls[0].arguments[0],
+    'http://127.0.0.1:4325/admin/platforms/faunapoolen/proposals?preview=' + id + '#vision',
+  );
+});
+
 test('printed galleries preserve every selected image in order, even across many rows', () => {
   for (const length of [0, 1, 2, 3, 7, 80]) {
     const photos = Array.from({ length }, (_, i) => ({ file: String(i) }));

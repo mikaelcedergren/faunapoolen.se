@@ -29,6 +29,7 @@ import {
   photoFile,
   quotation,
   scopeSummary,
+  hasScope,
   type Proposal,
   type Photograph,
 } from './proposal';
@@ -73,11 +74,18 @@ export class ProposalPage {
     });
   }
 
+  protected readonly separateScene = !!(
+    this.project.lifestyle ||
+    (this.project.vision && this.project.atmosphere)
+  );
   protected readonly printChapters = [
     {
       ...this.project.introduction,
       label: this.project.introduction.label || 'Your garden',
-      photos: [this.project.before, this.project.atmosphere].filter((p): p is Photograph => !!p),
+      photos: [
+        this.project.before,
+        this.separateScene ? undefined : this.project.atmosphere,
+      ].filter((p): p is Photograph => !!p),
     },
     {
       ...this.project.design,
@@ -94,6 +102,7 @@ export class ProposalPage {
       },
   );
   protected readonly contact = FAUNAPOOLEN_CONTACT;
+  protected readonly showScope = hasScope(this.project.scope);
   protected readonly scope = scopeSummary(this.project.scope);
   protected readonly quote = quotation(this.project.investment);
   protected readonly chapters = chapters(this.project).map((item) => ({
@@ -103,6 +112,9 @@ export class ProposalPage {
   protected readonly photos = {
     before: this.gallery(this.project.before ? [this.project.before] : []),
     plan: this.gallery(this.project.design.plan ? [this.project.design.plan] : []),
+    technicalPlan: this.gallery(
+      this.project.design.technicalPlan ? [this.project.design.technicalPlan] : [],
+    ),
     design: this.gallery(this.project.design.photos),
     planting: this.gallery(this.project.planting?.photos),
     materials: this.gallery(this.project.materials?.photos),

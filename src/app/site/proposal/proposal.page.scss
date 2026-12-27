@@ -10,7 +10,15 @@
   padding-inline: max(var(--gutter-centered), var(--space-2xl));
   padding-block: calc(var(--space-2xl) + var(--space-xl));
 }
-section.fp-band {
+p.vision {
+  line-height: var(--line-height-relaxed);
+  max-inline-size: var(--content-width-lg);
+  margin-inline: auto;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--cyan);
+}
+.fp-band {
   background: var(--surface-alt);
 }
 .intro {
@@ -26,11 +34,22 @@ section.fp-band {
 .copy {
   max-inline-size: var(--content-width-md);
 }
+.scene figcaption {
+  position: relative;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-wrap: balance;
+  padding: var(--gutter-page);
+  min-block-size: 100%;
+  background: var(--overlay-backdrop);
+}
 .scene {
   position: relative;
   margin: 0;
   overflow: clip;
-  block-size: min(74svh, 64vw);
+  min-block-size: min(74svh, 64vw);
+  display: grid;
   > div {
     position: absolute;
     inset-block-start: -7%;
@@ -49,6 +68,9 @@ section.fp-band {
   justify-self: center;
   inline-size: 100%;
   max-inline-size: var(--content-width-sm);
+}
+.plan-section {
+  padding-block-start: calc(var(--space-2xl) + var(--space-xl));
 }
 .plants {
   margin: 0;
@@ -97,7 +119,7 @@ section.fp-band {
     gap: var(--space-xl);
   }
   .scene {
-    block-size: 85vw;
+    min-block-size: 85vw;
   }
   .line {
     grid-template-columns: minmax(0, 1fr);
@@ -197,8 +219,48 @@ section.fp-band {
     figcaption {
       font-size: 9pt;
     }
+    .vision {
+      font-size: 18pt;
+      padding: 10mm 4mm;
+      break-inside: avoid;
+    }
+    .part + .note {
+      margin-top: 3mm;
+    }
+    .part {
+      margin-top: 3mm;
+      break-inside: avoid;
+      h3 {
+        font-size: inherit;
+        margin-bottom: 1mm;
+      }
+    }
+    .reveal {
+      margin-top: 8mm;
+      position: relative;
+      display: grid;
+      min-height: 100mm;
+      img {
+        position: absolute;
+        inset: 0;
+        height: 100%;
+      }
+      figcaption {
+        position: relative;
+        display: grid;
+        place-items: center;
+        background: var(--overlay-backdrop);
+        font-size: 26pt;
+        color: var(--ink);
+        text-align: center;
+        text-wrap: balance;
+        padding: 8mm;
+        margin: 0;
+      }
+    }
     .story,
-    #investment,
+    #investment:not(:has(.closing .part)),
+    .offer,
     .closing,
     .plant-list,
     .scope,
@@ -249,6 +311,16 @@ section.fp-band {
     .drawing img,
     .plates img {
       border-radius: var(--radius-lg);
+    }
+    .technical-plan {
+      display: grid;
+      align-content: center;
+      min-height: 235mm;
+      img {
+        height: auto;
+        max-height: 225mm;
+        object-fit: contain;
+      }
     }
     // A tall plan needs its own page, leaving room for wider before and after views.
     .story:has(+ .story .drawing.upright) .plates:not(:has(.upright)) {
@@ -317,6 +389,12 @@ section.fp-band {
     }
     .terms {
       margin-top: 4mm;
+    }
+    .closing:has(.part) {
+      font-size: 12pt;
+      .part {
+        margin-top: 6mm;
+      }
     }
     .closing {
       margin-top: 13mm;
